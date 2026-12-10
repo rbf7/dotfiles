@@ -1,0 +1,16 @@
+# macOS / editors
+.DS_Store
+*.swp
+
+# Test dependencies
+node_modules/
+
+# Backups made by install.sh
+*.backup.*
+
+# Private settings: never commit these to this public repo
+.aliasrc.local
+.env
+.env.*
+*.pem
+*.key

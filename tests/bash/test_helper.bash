@@ -37,6 +37,8 @@ seed_install_env() {
 
   make_stub_cmd "$bin_dir" zsh 'if [[ "${1:-}" == "--version" ]]; then echo "zsh 5.9"; fi; exit 0'
   make_stub_cmd "$bin_dir" autojump 'exit 0'
+  make_stub_cmd "$bin_dir" fzf 'echo 0.50.0'
+  make_stub_cmd "$bin_dir" brew 'echo Homebrew 4.0.0'
 
   # Optional tools only need command discovery to pass.
   make_stub_cmd "$bin_dir" git 'exit 0'

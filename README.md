@@ -8,8 +8,12 @@ A portable, pure-Zsh configuration that works identically on **WSL**, **Debian/U
 
 | File | Purpose |
 |------|---------|
-| `.zshrc` | Main Zsh config — prompt, plugins, keybindings, aliases |
-| `aliasrc` | Shared aliases and shell functions, sourced by `.zshrc` |
+| `.zshrc` | Shell setup — prompt, plugins, history, keybindings |
+| `aliasrc` | All shared aliases and shortcut functions, sourced by `.zshrc` |
+| `install.sh` | Installer for macOS, Debian/Ubuntu and WSL |
+| `Microsoft.PowerShell_profile.ps1` | PowerShell profile — see [README_PowerShell.md](README_PowerShell.md) |
+| `themes/` | Oh My Posh theme for PowerShell |
+| `tests/` | Tests — see [tests/TEST_CASES.md](tests/TEST_CASES.md) |
 
 ---
 
@@ -25,6 +29,17 @@ ln -sf ~/dotfiles/aliasrc ~/aliasrc
 
 # Reload
 source ~/.zshrc
+```
+
+---
+
+## Machine-specific aliases
+
+Put anything that belongs to one machine (server logins, private paths) in `~/.aliasrc.local`. `aliasrc` loads it last if it exists. The file lives outside this repo, so it is never committed; create it by hand on each machine that needs it.
+
+```bash
+# ~/.aliasrc.local
+alias myserver='ssh user@server.example.com'
 ```
 
 ---
@@ -80,13 +95,15 @@ Run `devinfo` at any time to print a full summary of all installed tool versions
   💎 Ruby       : 3.3.0
   🐘 PHP        : 8.3.2
   🌿 Git        : 2.43.0
+  🎯 Kotlin     : 1.9.22
+  🤖 Codex      : 0.1.0
 ```
 
 ---
 
 ## Plugins (via zplug)
 
-Plugins load gracefully — if `zplug` isn't installed, the config tells you exactly how to install it and continues without crashing.
+Plugins load gracefully — if `zplug` isn't installed, the config tells you how to install it and carries on without the plugins.
 
 | Plugin | What it does |
 |--------|-------------|
@@ -102,26 +119,26 @@ Plugins load gracefully — if `zplug` isn't installed, the config tells you exa
 | `python` | Python completions |
 | `gradle` / `mvn` | Java build tool completions |
 | `tmux` | Tmux integration |
+| `command-not-found` | Suggests a package when a command is missing |
 
 ### Install zplug
 
-Use the official curl installer on all platforms (recommended):
+Clone it into `~/.zplug` on all platforms (recommended). Update it later with `git -C ~/.zplug pull`:
 
 ```bash
-curl -sL --proto-redir -all,https \
-  https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh
+git clone https://github.com/zplug/zplug ~/.zplug
 ```
 
-> Note: avoid `brew install zplug` here; this repo expects the curl layout for consistent behavior.
+> Note: avoid `brew install zplug` here; this repo expects the `~/.zplug` layout for consistent behavior.
 
 ### Troubleshooting: "Failed to install" on macOS
 
-There are two separate causes for this error on macOS:
+There are several possible causes:
 
 **Cause 1 — Homebrew creates a broken/incomplete zplug directory.**
 `brew install zplug` can create `/opt/homebrew/opt/zplug` but leave it missing `init.zsh`, `autoload/`, `bin/` and other required files. If the directory exists but is hollow, any `ZPLUG_HOME` check against the directory alone (not `init.zsh`) will wrongly trust it.
 
-The `.zshrc` now guards against this by checking for `init.zsh` inside each candidate path, and prefers `~/.zplug` (the curl install) over Homebrew paths.
+The `.zshrc` now guards against this by checking for `init.zsh` inside each candidate path, and prefers `~/.zplug` (the cloned install) over Homebrew paths.
 
 **Cause 2 — `$ZPLUG_HOME` points to the wrong place.**
 Homebrew does not export `ZPLUG_HOME` automatically. Without it set correctly, zplug has no writable location to clone plugins into.
@@ -150,10 +167,9 @@ source ~/.zshrc
 # Remove the broken Homebrew install
 brew uninstall zplug
 
-# Install via curl — always creates a complete ~/.zplug
+# Clone it — always creates a complete ~/.zplug
 # Do NOT use brew install zplug — it creates an incomplete directory
-curl -sL --proto-redir -all,https \
-  https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh
+git clone https://github.com/zplug/zplug ~/.zplug
 
 # Reload and install plugins
 source ~/.zshrc
@@ -233,6 +249,8 @@ After installing, open a new terminal — bindings register automatically.
 
 ## Alias Reference
 
+All aliases are defined in `aliasrc`. Note that `rm`, `cp` and `mv` ask before overwriting or deleting (`-i`).
+
 ### Navigation & Files
 
 | Alias | Command |
@@ -249,7 +267,7 @@ After installing, open a new terminal — bindings register automatically.
 
 | Alias | Command |
 |-------|---------|
-| `gp "msg"` | `git add . && commit && pull --rebase && push` |
+| `gp "msg"` | Lists your changes and asks, then add, commit, `pull --rebase`, push |
 | `gu` | Refresh SSH agent for GitHub |
 | `gs` | `git status` |
 | `gl` | Pretty log graph (last 15) |
@@ -333,15 +351,12 @@ After installing, open a new terminal — bindings register automatically.
 | `apt-show` | `apt show` |
 | `apt-list` | `apt list --installed` |
 | `update-grub` | `sudo update-grub` (when available) |
-| `vpn-start` | Start OpenVPN client via systemctl (rename to match your service) |
-| `vpn-stop` | Stop OpenVPN client via systemctl |
-| `vpn-status` | Status of OpenVPN client |
 
 ### macOS
 
 | Alias | Command |
 |-------|---------|
-| `brewup` | `brew update && brew upgrade && brew cleanup` |
+| `brewup` | `brew update && brew upgrade && brew cleanup --scrub --prune=all` — update everything, delete old versions and downloads |
 | `brewlist` | `brew list` |
 | `pbc` | `pbcopy` — pipe to clipboard |
 | `pbp` | `pbpaste` — paste from clipboard |
@@ -372,61 +387,33 @@ Shell integration activates automatically when Zsh runs inside VS Code's integra
 | `vscd file1 file2` | Open diff view |
 | `vsca folder` | Add folder to current workspace |
 
-### IntelliJ IDEA / PyCharm
-
-Enable the CLI launcher once inside the IDE: **Tools → Create Command-line Launcher**. This creates `idea` / `charm` on your PATH.
-
-```bash
-idea .      # open current directory in IDEA
-charm .     # open current directory in PyCharm
-
-# Shortcuts defined in .zshrc
-idea-here   # same as: idea .
-charm-here  # same as: charm .
-```
-
-On macOS, the `.zshrc` also searches JetBrains Toolbox script paths automatically if the binary isn't on PATH yet:
-`~/Library/Application Support/JetBrains/Toolbox/scripts/`
-
 ---
 
-## GitHub Copilot / Codex CLI
+## AI Assistants: Claude Code, Codex, GitHub Copilot
 
-### Install `gh` CLI
+### Shortcuts
 
-`gh` is **not** in the default Debian apt repo — it needs GitHub's own apt repository.
+| Start | Continue last | Choose one to resume | Tool |
+|-------|---------------|----------------------|------|
+| `cld` | `cldc` | `cldr` | Claude Code |
+| `cx` | `cxc` | `cxr` | OpenAI Codex |
+| `cop` | `copc` | `copr` | GitHub Copilot CLI |
 
-```bash
-# macOS
-brew install gh
+Install Claude Code with `npm install -g @anthropic-ai/claude-code`.
 
-# Debian / Ubuntu / WSL — must add GitHub's repo first
-curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-  | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] \
-  https://cli.github.com/packages stable main" \
-  | sudo tee /etc/apt/sources.list.d/github-cli.list
-sudo apt update && sudo apt install gh
-
-# Windows (PowerShell — scoop)
-scoop install gh
-```
-
-### Install Copilot extension and Codex CLI
+### Install
 
 ```bash
-# Authenticate first
-gh auth login
+# GitHub Copilot CLI
+brew install --cask copilot-cli     # macOS
+npm install -g @github/copilot      # Linux (needs Node 22+)
 
-# Install Copilot extension (all platforms)
-gh extension install github/gh-copilot
-
-# Install OpenAI Codex CLI (all platforms with npm)
-npm install -g @openai/codex
-
-# macOS alternative
-brew install --cask codex
+# OpenAI Codex CLI
+npm install -g @openai/codex        # any platform with npm
+brew install --cask codex           # macOS alternative
 ```
+
+Run `copilot` once to sign in. It works on the Copilot Free plan, within its usage allowance.
 
 ### Commands
 
@@ -436,6 +423,7 @@ brew install --cask codex
 | `ghce "query"` | **Explain** a command or error |
 | `ghcg "query"` | Suggest a **git** command |
 | `codex` | Start OpenAI Codex in the current directory |
+| `codexr` | Resume Codex tasks; it asks before changing anything |
 
 ### Examples
 
@@ -462,7 +450,7 @@ The first time you run `codex`, it prompts you to sign in with ChatGPT or an API
 | WSL 2 (Windows) | ✅ Full support, auto-detected |
 | Git Bash | ⚠️ Runs Bash, not Zsh — use a separate `.bashrc` |
 
-All system-specific aliases (`apt`, `brew`, VPN, etc.) are wrapped in `command -v` guards and only activate if the tool exists on the current machine.
+System-specific aliases (`apt`, `brew`, etc.) are only defined on a matching system or when the tool exists.
 
 ---
 
@@ -486,7 +474,7 @@ To add any of these, copy the pattern from an existing language block in `precmd
 
 ## History
 
-200,000 entries, shared across all shell sessions, with duplicate suppression and immediate write — you never lose a command.
+200,000 entries, shared across all shell sessions, with duplicate suppression and immediate write — you never lose a command. Start a command with a space to keep it out of history, for example one containing a password or token.
 
 ---
 
@@ -502,20 +490,31 @@ To add any of these, copy the pattern from an existing language block in `precmd
 
 `install.sh` (included in this repo) does the following in order:
 
-1. Verifies it is being run from the dotfiles repo root
+1. Checks that `.zshrc` and `aliasrc` are next to the script
 2. **Backs up** any existing `~/.zshrc` or `~/aliasrc` before overwriting (timestamped `.backup` file)
 3. Symlinks `.zshrc` and `aliasrc` into `$HOME`
-4. Checks if **Zsh** is installed — offers to install it if not
-5. Offers to set Zsh as your **default shell** if it isn't already
-6. Checks if **zplug** is installed — offers to install via curl if not (never `brew install zplug` — Homebrew produces an incomplete install). If already installed, automatically clears any ghost entries from `~/.zplug/packages.zsh` that would cause `Failed to install` errors
-7. Checks if **autojump** is installed — offers to install it if not
-8. Checks if **fzf** is installed — offers to install it if not. On Linux/WSL without Homebrew, warns that the apt version is old (<0.48) and the legacy `key-bindings.zsh` fallback will be used for Ctrl+R / Ctrl+Space
-9. Reports which **optional dev tools** are missing (git, docker, node, python3, terraform, go, rust, ruby, php, java, **fzf**) with the right install command for your OS
-10. On macOS, checks for **Homebrew** and offers to install it
+4. On macOS, checks for **Homebrew** and offers to install it. If you decline, the steps that need it are skipped
+5. Checks if **Zsh** is installed — installs it if not
+6. Offers to set Zsh as your **default shell** if it isn't already
+7. Checks if **zplug** is installed — offers to clone it into `~/.zplug` if not (never `brew install zplug` — Homebrew produces an incomplete install). If already installed, automatically clears any ghost entries from `~/.zplug/packages.zsh` that would cause `Failed to install` errors
+8. Checks if **autojump** is installed — offers to install it if not
+9. Checks if **fzf** is installed — offers to install it if not. On Linux/WSL without Homebrew, warns that the apt version is old (<0.48) and the legacy `key-bindings.zsh` fallback will be used for Ctrl+R / Ctrl+Space
+10. Reports which **optional dev tools** are missing (git, docker, node, python3, terraform, go, rust, ruby, php, java, **fzf**) with the right install command for your OS
 
 ```bash
 bash install.sh
 ```
+
+---
+
+## Tests
+
+```bash
+npm ci
+npx bats tests/bash
+```
+
+GitHub Actions runs them on Linux and macOS, plus the PowerShell tests on Windows.
 
 
 

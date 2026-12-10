@@ -85,28 +85,10 @@ alias ~='cd ~'
 
 
 ############################################
-# TAIL / HEAD SHORTCUTS
+# TAIL
 ############################################
 
 alias t='tail -f'
-alias -g H='| head'
-alias -g T='| tail'
-alias -g G='| grep'
-alias -g L='| less'
-alias -g LL='2>&1 | less'
-alias -g CA='2>&1 | cat -A'
-alias -g NE='2>/dev/null'
-alias -g NUL='>/dev/null 2>&1'
-
-# FIX: 'most' and 'pygmentize' are optional — guard both.
-# 'most' is not installed by default on Debian or macOS.
-if command -v most >/dev/null 2>&1; then
-    alias -g M='| most'
-fi
-# pygmentize requires: pip install pygments
-if command -v pygmentize >/dev/null 2>&1; then
-    alias -g P='2>&1 | pygmentize -l pytb'
-fi
 
 
 ############################################
@@ -114,7 +96,7 @@ fi
 ############################################
 
 alias dud='du -d 1 -h'   # -d flag works on both GNU and BSD du
-alias duf='du -sh *'
+alias dus='du -sh *'     # not 'duf': that is a separate tool
 alias dfh='df -h'
 
 
@@ -163,7 +145,6 @@ alias mv='mv -i'
 ############################################
 
 alias vi='vim'
-alias vim='vim'
 alias zshrc='${=EDITOR} ~/.zshrc'
 alias aliasrc='${=EDITOR} ~/aliasrc'
 
@@ -176,7 +157,7 @@ alias sortnr='sort -n -r'
 alias unexport='unset'
 alias help='man'
 alias reload='source ~/.zshrc'
-alias myip='curl -s ifconfig.me && echo'
+alias myip='curl -s https://ifconfig.me && echo'
 alias path='echo $PATH | tr ":" "\n"'
 alias cls='clear'
 alias now='date +"%Y-%m-%d %H:%M:%S"'
@@ -196,10 +177,25 @@ fi
 ############################################
 
 # Full push workflow: gp "commit message"
+# Lists the changes and asks first, so a stray .env is not pushed unnoticed.
+# Stops at the first step that fails.
 gitpush() {
-    git add .
-    git commit -m "$*"
-    git pull --rebase
+    local changes reply
+    changes=$(git status --short --untracked-files=all) || return 1
+    if [ -z "$changes" ]; then
+        echo "Nothing to commit."
+        return 1
+    fi
+    printf '%s\n' "$changes"
+    printf 'Commit and push all of these? [y/N] '
+    read -r reply
+    case "$reply" in
+        [Yy]*) ;;
+        *) echo "Cancelled. Nothing was changed."; return 1 ;;
+    esac
+    git add . &&
+    git commit -m "$*" &&
+    git pull --rebase &&
     git push
 }
 
@@ -351,7 +347,8 @@ fi
 
 # --- macOS ---
 if [[ "$OSTYPE" == darwin* ]]; then
-    alias brewup='brew update && brew upgrade && brew cleanup'
+    # Update everything, then delete old versions and all downloaded files.
+    alias brewup='brew update && brew upgrade && brew cleanup --scrub --prune=all'
     alias brewinfo='brew info'
     alias brewlist='brew list'
     # Clipboard shortcuts (macOS only)
@@ -363,23 +360,48 @@ fi
 
 
 ############################################
-# VPN (OpenVPN via systemctl)
-# systemctl is available on Debian/WSL but NOT on macOS
+# EDITORS
 ############################################
 
-if command -v systemctl >/dev/null 2>&1; then
-    # Rename these to match your actual OpenVPN service name
-    # Check yours with: systemctl list-units | grep openvpn
-    alias vpn-start='sudo systemctl start openvpn-client@myvpn'
-    alias vpn-stop='sudo systemctl stop openvpn-client@myvpn'
-    alias vpn-status='sudo systemctl status openvpn-client@myvpn'
-fi
+# --- VS Code ---
+alias vsc='code .'                        # open current dir in VS Code
+alias vscd='code --diff'                  # diff two files: vscd file1 file2
+alias vsca='code --add'                   # add folder to current workspace
 
 
 ############################################
-# MISC TOOLS — add your own machine-specific tools here
+# AI CODING ASSISTANTS
+# Same pattern for each: plain = start, c = continue the last
+# conversation here, r = choose one to resume
+############################################
+
+# --- Claude Code ---
+alias cld='claude'
+alias cldc='claude --continue'
+alias cldr='claude --resume'
+
+# --- OpenAI Codex ---
+alias cx='codex'
+alias cxc='codex resume --last'
+alias cxr='codex resume'
+
+# --- GitHub Copilot ---  (ghcs / ghce / ghcg for one-off questions are in .zshrc)
+alias cop='copilot'
+alias copc='copilot --continue'
+alias copr='copilot --resume'
+
+
+############################################
+# LOCAL — machine-specific aliases and tools
+# Put them in ~/.aliasrc.local, not here: this repo is public,
+# so host names, IP addresses and user names must stay out of it.
 # Example (guarded so it only loads if the binary exists):
 # if [ -x '/path/to/your/tool' ]; then
 #     alias mytool='/path/to/your/tool'
 # fi
 ############################################
+
+# Keep this last, so local definitions override the ones above.
+if [ -f "$HOME/.aliasrc.local" ]; then
+    . "$HOME/.aliasrc.local"
+fi

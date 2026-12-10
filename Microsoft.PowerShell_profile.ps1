@@ -26,15 +26,15 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     $ompThemeCandidates = @(
         (Join-Path $profile_Home 'tokyo-dev.omp.json'),
         (Join-Path $PSScriptRoot 'themes\powershell\tokyo-dev.omp.json'),
-        (Join-Path $HOME 'dotfiles\themes\powershell\tokyo-dev.omp.json'),
-        '\\wsl.localhost\Debian\root\dotfiles\themes\powershell\tokyo-dev.omp.json'
+        (Join-Path $HOME 'dotfiles\themes\powershell\tokyo-dev.omp.json')
     )
     $OmpTheme = $ompThemeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $OmpTheme) {
+    # POSH_THEMES_PATH is not always set, and Join-Path fails on an empty path.
+    if (-not $OmpTheme -and $env:POSH_THEMES_PATH) {
         $OmpTheme = Join-Path $env:POSH_THEMES_PATH 'tokyo.omp.json'
     }
 
-    if (Test-Path $OmpTheme) {
+    if ($OmpTheme -and (Test-Path $OmpTheme)) {
         oh-my-posh init pwsh --config $OmpTheme | Invoke-Expression
     } else {
         # Theme file not found — render a minimal pure-PowerShell Tokyo Night
@@ -69,6 +69,17 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     Write-Host "  Install with:  scoop install oh-my-posh" -ForegroundColor DarkGray
     Write-Host "  Then restart this terminal." -ForegroundColor DarkGray
     Write-Host ""
+}
+
+
+# =============================================================================
+# MISE — tool version manager (https://mise.jdx.dev)
+#    Keep it here: after Oh My Posh, so mise's prompt hook is not overwritten,
+#    and before the Get-Command checks below, so tools installed by mise are found.
+# =============================================================================
+
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    (& mise activate pwsh) | Out-String | Invoke-Expression
 }
 
 
@@ -173,10 +184,12 @@ function devinfo {
     foreach ($t in $tools) {
         if (Get-Command $t.cmd -ErrorAction SilentlyContinue) {
             try {
-                $ver = & $t.cmd ($t.args -split " ") 2>&1 | Select-Object -First 1
-                # Terraform returns JSON — extract version string
+                $output = & $t.cmd ($t.args -split " ") 2>&1
                 if ($t.cmd -eq "terraform") {
-                    $ver = ($ver | ConvertFrom-Json -ErrorAction SilentlyContinue).terraform_version
+                    # Terraform returns JSON over several lines — parse all of it
+                    $ver = ($output | Out-String | ConvertFrom-Json).terraform_version
+                } else {
+                    $ver = $output | Select-Object -First 1
                 }
                 Write-Host "  $($t.label): $ver" -ForegroundColor Gray
             } catch {
@@ -201,24 +214,42 @@ function ~ { Set-Location $HOME }
 # --- File listing (mirrors ls aliases) ---
 function l   { Get-ChildItem -Force @args }
 function ll  { Get-ChildItem -Force @args | Format-List }
-function la  { Get-ChildItem -Force -Hidden @args }
+function la  { Get-ChildItem -Force @args }
 function lt  { Get-ChildItem -Force @args | Sort-Object LastWriteTime -Descending }
-function lS  { Get-ChildItem -Force @args | Sort-Object Length -Descending }
+# Not 'lS': names ignore case, so the built-in 'ls' alias would win.
+function lsize { Get-ChildItem -Force @args | Sort-Object Length -Descending }
 
 # --- Editor ---
+# No 'vim' alias: a name aliased to itself stops PowerShell finding vim.exe.
 Set-Alias -Name vi  -Value vim  -Option AllScope -Force -ErrorAction SilentlyContinue
-Set-Alias -Name vim -Value vim  -Option AllScope -Force -ErrorAction SilentlyContinue
 
 # --- Grep equivalent ---
-function grep { Select-String @args }
+# Works both ways: 'grep text file.txt' and 'something | grep text'
+function grep {
+    if ($MyInvocation.ExpectingInput) { $input | Select-String @args }
+    else { Select-String @args }
+}
 function ftext { Get-ChildItem -Recurse | Select-String @args }
 
 # --- Git ---
 function gitpush {
     param([Parameter(Mandatory)][string]$Message)
+    # List the changes and ask first, so a stray .env is not pushed unnoticed
+    $changes = git status --short --untracked-files=all
+    if ($LASTEXITCODE -ne 0) { return }
+    if (-not $changes) { Write-Host "Nothing to commit."; return }
+    $changes | Write-Host
+    if ((Read-Host "Commit and push all of these? [y/N]") -notmatch '^[Yy]') {
+        Write-Host "Cancelled. Nothing was changed."
+        return
+    }
+    # Stop at the first step that fails
     git add .
+    if ($LASTEXITCODE -ne 0) { return }
     git commit -m $Message
+    if ($LASTEXITCODE -ne 0) { return }
     git pull --rebase
+    if ($LASTEXITCODE -ne 0) { return }
     git push
 }
 
@@ -238,17 +269,21 @@ function gitupdate {
 Set-Alias -Name gpush -Value gitpush  -Force
 Set-Alias -Name gup   -Value gitupdate -Force
 
-function gs  { git status }
-function gl  { git log --oneline --graph --decorate -15 }
+# gl, gcm and gcb are built-in aliases (Get-Location, Get-Command, Get-Clipboard).
+# Aliases win over functions, so remove them or the functions below never run.
+Remove-Item -Path Alias:gl, Alias:gcm, Alias:gcb -Force -ErrorAction SilentlyContinue
+
+function gs  { git status @args }
+function gl  { git log --oneline --graph --decorate -15 @args }
 function gco { git checkout @args }
 function gcb { git checkout -b @args }
-function gaa { git add -A }
+function gaa { git add -A @args }
 function gcm { git commit -m @args }
 function gd  { git diff @args }
-function gds { git diff --staged }
+function gds { git diff --staged @args }
 function grb { git rebase @args }
-function gst { git stash }
-function gstp{ git stash pop }
+function gst { git stash @args }
+function gstp{ git stash pop @args }
 
 # --- Python ---
 Set-Alias -Name py -Value python -Force
@@ -263,19 +298,20 @@ function pyver { python --version }
 # --- Node / React ---
 function nodever { node --version; npm --version }
 function nr  { npm run @args }
-function nrd { npm run dev }
-function nrb { npm run build }
-function nrt { npm run test }
+function nrd { npm run dev @args }
+function nrb { npm run build @args }
+function nrt { npm run test @args }
 function nri { npm install @args }
 
 # --- Terraform ---
+# Always pass @args on: without it 'tfd -target=x' would destroy everything.
 Set-Alias -Name tf -Value terraform -Force
-function tfi { terraform init }
-function tfp { terraform plan }
-function tfa { terraform apply }
-function tfd { terraform destroy }
+function tfi { terraform init @args }
+function tfp { terraform plan @args }
+function tfa { terraform apply @args }
+function tfd { terraform destroy @args }
 function tfver { terraform version }
-function tfw { terraform workspace list }
+function tfw { terraform workspace list @args }
 
 # --- Java ---
 function javaver { java -version }
@@ -283,49 +319,73 @@ function mvnw { .\mvnw @args }
 function gradlew { .\gradlew @args }
 
 # --- Go ---
-function gorun   { go run . }
-function gobuild { go build ./... }
-function gotest  { go test ./... }
-function gotidy  { go mod tidy }
+function gorun   { go run . @args }
+function gobuild { go build ./... @args }
+function gotest  { go test ./... @args }
+function gotidy  { go mod tidy @args }
 function gover   { go version }
 
 # --- Rust ---
-function cb     { cargo build }
-function cr     { cargo run }
-function ct     { cargo test }
-function ccheck { cargo check }
-function cfmt   { cargo fmt }
+function cb     { cargo build @args }
+function cr     { cargo run @args }
+function ct     { cargo test @args }
+function ccheck { cargo check @args }
+function cfmt   { cargo fmt @args }
 function rustver{ rustc --version }
 
 # --- Ruby ---
 function rubyver { ruby --version }
 function be  { bundle exec @args }
-function bi  { bundle install }
-function rs  { bundle exec rails server }
-function rc  { bundle exec rails console }
+function bi  { bundle install @args }
+function rs  { bundle exec rails server @args }
+function rc  { bundle exec rails console @args }
 
 # --- PHP ---
 function phpver { php --version }
-function cpa { composer install }
-function cpu { composer update }
-function cpd { composer dump-autoload }
+function cpa { composer install @args }
+function cpu { composer update @args }
+function cpd { composer dump-autoload @args }
 
 # --- Docker ---
 Set-Alias -Name dk -Value docker -Force
 function dkc    { docker compose @args }
-function dkcu   { docker compose up -d }
-function dkcd   { docker compose down }
-function dkps   { docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" }
-function dkclean{ docker system prune }       # no -f — always prompts
+function dkcu   { docker compose up -d @args }
+function dkcd   { docker compose down @args }
+function dkps   { docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" @args }
+function dkclean{ docker system prune @args } # prompts unless you pass -f
 function dklogs { docker logs -f @args }
+
+# --- Scoop ---
+# Update Scoop and every app, then delete old versions and all downloaded files.
+function scoopup {
+    if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+        Write-Host "Scoop is not installed: https://scoop.sh" -ForegroundColor Yellow
+        return
+    }
+    scoop update          # Scoop itself and its app lists
+    scoop update '*'      # every installed app
+    scoop cleanup '*'     # old versions
+    scoop cache rm '*'    # downloaded files
+}
 
 # --- Utilities ---
 function ports  { netstat -ano | Select-String "LISTENING" }
-function myip   { (Invoke-RestMethod ifconfig.me/ip).Trim() }
+function myip   { (Invoke-RestMethod https://ifconfig.me/ip).Trim() }
 function path   { $env:PATH -split ";" }
 function now    { Get-Date -Format "yyyy-MM-dd HH:mm:ss" }
 function cls    { Clear-Host }
-function reload { . $PROFILE }
+
+# reload — run the profile again in the current session.
+# A plain function cannot: whatever it dot-sources vanishes when it returns.
+# A function inside a module can run the profile in the caller's scope.
+$null = New-Module -Name ProfileReload -ScriptBlock {
+    function reload {
+        [CmdletBinding()]
+        param()
+        $PSCmdlet.SessionState.InvokeCommand.InvokeScript(
+            $PSCmdlet.SessionState, [scriptblock]::Create('. $PROFILE'))
+    }
+}
 
 # Open profile in editor
 function edit-profile {
@@ -362,80 +422,32 @@ function vscd { code --diff @args }             # diff two files: vscd file1 fil
 function vsca { code --add @args }              # add folder to current workspace
 
 
-# --- IntelliJ IDEA ---
-# Opens current directory or a specific file/project in IDEA
-# Requires: Tools → Create Command-line Launcher in IDEA (creates 'idea' binary)
-function idea {
-    $ideaCmd = Get-Command idea -CommandType Application -ErrorAction SilentlyContinue
-    if ($ideaCmd) {
-        & $ideaCmd.Source @args
-    } else {
-        # Fallback: try common install paths
-        $ideaPaths = @(
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\IDEA-U\ch-0\*\bin\idea64.exe",
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\IDEA-C\ch-0\*\bin\idea64.exe",
-            "C:\Program Files\JetBrains\IntelliJ IDEA*\bin\idea64.exe"
-        )
-        $ideaBin = $ideaPaths | ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
-                   Select-Object -First 1
-        if ($ideaBin) { & $ideaBin.FullName @args }
-        else { Write-Host "IDEA not found. Enable 'idea' CLI in Tools → Create Command-line Launcher." -ForegroundColor Yellow }
-    }
-}
-
-
-# --- PyCharm ---
-# Requires: Tools → Create Command-line Launcher in PyCharm (creates 'charm' binary)
-function charm {
-    $charmCmd = Get-Command charm -CommandType Application -ErrorAction SilentlyContinue
-    if ($charmCmd) {
-        & $charmCmd.Source @args
-    } else {
-        $charmPaths = @(
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\PyCharm-P\ch-0\*\bin\pycharm64.exe",
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\PyCharm-C\ch-0\*\bin\pycharm64.exe",
-            "C:\Program Files\JetBrains\PyCharm*\bin\pycharm64.exe"
-        )
-        $charmBin = $charmPaths | ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
-                    Select-Object -First 1
-        if ($charmBin) { & $charmBin.FullName @args }
-        else { Write-Host "PyCharm not found. Enable 'charm' CLI in Tools → Create Command-line Launcher." -ForegroundColor Yellow }
-    }
-}
-
-
 # =============================================================================
 # 7. GITHUB COPILOT / CODEX CLI
 # =============================================================================
 
-# --- GitHub Copilot CLI (gh copilot) ---
-# Install: scoop install gh  then: gh extension install github/gh-copilot
+# --- GitHub Copilot CLI ---
+# Install: winget install GitHub.Copilot   (or: scoop install copilot-cli)
 # Usage:
-#   ghcs "how do I list files by size"     — suggest a shell command
+#   ghcs "how do I list files by size"     — suggest a command
 #   ghce "why is my docker build failing"  — explain a command or error
-if (Get-Command gh -ErrorAction SilentlyContinue) {
-    # Aliases for gh copilot suggest and explain
-    function ghcs {
-        gh copilot suggest -t shell @args
+#   ghcg "undo my last commit"             — suggest a git command
+function Invoke-CopilotPrompt([string] $Prompt) {
+    if (-not (Get-Command copilot -ErrorAction SilentlyContinue)) {
+        Write-Host "GitHub Copilot CLI not found. Install: winget install GitHub.Copilot" -ForegroundColor Yellow
+        return
     }
-    function ghce {
-        gh copilot explain @args
-    }
+    # -p answers and exits, with no tools pre-approved; -s prints only the answer
+    copilot -s -p $Prompt
+}
 
-    # git-specific suggest shorthand
-    function ghcg {
-        gh copilot suggest -t git @args
-    }
+function ghcs { Invoke-CopilotPrompt "Suggest a PowerShell command and explain it briefly: $args" }
+function ghce { Invoke-CopilotPrompt "Explain this command or error: $args" }
+function ghcg { Invoke-CopilotPrompt "Suggest a git command and explain it briefly: $args" }
 
-    # Tab completion for gh if not already registered
-    if (-not (Get-Command __gh_complete -ErrorAction SilentlyContinue)) {
-        gh completion -s powershell | Out-String | Invoke-Expression
-    }
-} else {
-    # gh not installed — define stubs that explain how to install
-    function ghcs { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
-    function ghce { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
-    function ghcg { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
+# Tab completion for gh if not already registered
+if ((Get-Command gh -ErrorAction SilentlyContinue) -and -not (Get-Command __gh_complete -ErrorAction SilentlyContinue)) {
+    gh completion -s powershell | Out-String | Invoke-Expression
 }
 
 
@@ -443,7 +455,7 @@ if (Get-Command gh -ErrorAction SilentlyContinue) {
 # Install: npm install -g @openai/codex
 # Usage:
 #   codex
-#   codexr   — resume all tasks (workspace-write, no approval prompts)
+#   codexr   — resume tasks; Codex asks before it changes anything
 if (Get-Command codex -ErrorAction SilentlyContinue) {
     # Enable tab completion — codex uses 'powershell' not 'pwsh' as the shell name.
     # Guard against empty output to avoid 'Cannot bind argument' errors.
@@ -453,7 +465,7 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
     } catch {}
 
     function codexr {
-        codex -C . -s workspace-write -a never resume --all @args
+        codex -C . -s read-only -a on-request resume --all @args
     }
 } else {
     function codex {
@@ -465,6 +477,20 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
         Write-Host "Install: npm install -g @openai/codex" -ForegroundColor DarkGray
     }
 }
+
+
+# --- AI assistant shortcuts ---
+# Same pattern for each: plain = start, c = continue the last conversation here,
+# r = choose one to resume
+function cld  { claude @args }
+function cldc { claude --continue @args }
+function cldr { claude --resume @args }
+function cx   { codex @args }
+function cxc  { codex resume --last @args }
+function cxr  { codex resume @args }
+function cop  { copilot @args }
+function copc { copilot --continue @args }
+function copr { copilot --resume @args }
 
 
 # =============================================================================
