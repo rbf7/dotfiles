@@ -44,6 +44,13 @@ Describe 'Profile behaviour' {
         Invoke-WithProfile "$stub; devinfo *>&1 | Out-String" | Should -Match '9\.9\.9'
     }
 
+    It 'reload applies profile changes to the running session' {
+        $temp = Join-Path $TestDrive 'changed_profile.ps1'
+        Set-Content -Path $temp -Value "function FromReload { 'reloaded' }"
+
+        Invoke-WithProfile "`$PROFILE = '$temp'; reload; FromReload" | Should -Be 'reloaded'
+    }
+
     It 'does not alias vim to itself' {
         Invoke-WithProfile '[bool](Get-Alias vim -ErrorAction Ignore)' | Should -Be 'False'
     }

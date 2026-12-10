@@ -353,7 +353,18 @@ function myip   { (Invoke-RestMethod ifconfig.me/ip).Trim() }
 function path   { $env:PATH -split ";" }
 function now    { Get-Date -Format "yyyy-MM-dd HH:mm:ss" }
 function cls    { Clear-Host }
-function reload { . $PROFILE }
+
+# reload — run the profile again in the current session.
+# A plain function cannot: whatever it dot-sources vanishes when it returns.
+# A function inside a module can run the profile in the caller's scope.
+$null = New-Module -Name ProfileReload -ScriptBlock {
+    function reload {
+        [CmdletBinding()]
+        param()
+        $PSCmdlet.SessionState.InvokeCommand.InvokeScript(
+            $PSCmdlet.SessionState, [scriptblock]::Create('. $PROFILE'))
+    }
+}
 
 # Open profile in editor
 function edit-profile {

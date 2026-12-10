@@ -198,7 +198,7 @@ The profile removes the built-in `gl`, `gcm` and `gcb` aliases (`Get-Location`, 
 | Alias | Command |
 |-------|---------|
 | `devinfo` | Print all installed tool versions |
-| `reload` | Known not to work — type `. $PROFILE` yourself |
+| `reload` | Run the profile again (`. $PROFILE`) |
 | `ports` | Show listening ports |
 | `myip` | Print public IP |
 | `path` | Print `$PATH` one entry per line |
