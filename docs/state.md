@@ -8,8 +8,8 @@
   theme, installed by `install.sh` (`README.md`, `README_PowerShell.md`).
 - Every shared alias lives in `aliasrc`; `.zshrc` holds shell setup only. Machine-specific ones
   go in `~/.aliasrc.local` (untracked), loaded last. Code rules are in `AGENTS.md`.
-- Shell tests: 26 of 26 pass on macOS; they also passed on a Linux machine before the last
-  alias removals.
+- PR #5 (2026-12-10), first CI run: shell tests 26 of 26 on Linux and macOS, PowerShell tests
+  23 of 23 on Windows.
 - `.github/workflows/tests.yml` runs the shell tests on Linux and macOS and the PowerShell
   tests (Pester 5) on Windows, on every pull request.
 - The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
@@ -28,7 +28,8 @@ None is urgent; the owner picks.
 
 ## Next actions
 
-1. **Pending, on the owner's Windows PC:** check the profile loads, that
-   `Get-Command gl, gcm, gcb` shows three functions and that `'abc' | grep a` matches.
+1. **Pending, on the owner's Windows PC:** try the profile in real use. CI cannot check the
+   Oh My Posh prompt or `mise`. Also: `Get-Command gl, gcm, gcb` shows three functions and
+   `'abc' | grep a` matches.
 2. Owner: merge the pull request.
 3. **With the owner, later:** review the repository's two rulesets.
