@@ -1,33 +1,34 @@
 # Project state
 
-**Last updated:** 2026-11-21 (agent files brought to the org standard), by Claude Code.
+**Last updated:** 2026-12-10 (bug fixes, alias cleanup, tests, CI workflow, housekeeping).
 
 ## Where we are
 
 - Portable Zsh dotfiles (WSL, Debian/Ubuntu, macOS), a PowerShell profile and an oh-my-posh
   theme, installed by `install.sh` (`README.md`, `README_PowerShell.md`).
-- Stable: recent changes are agent-instruction files only.
-- Tests exist (`tests/bash/*.bats`, `tests/powershell/`) but nothing runs them automatically;
-  the repo has no workflows.
+- Every shared alias lives in `aliasrc`; `.zshrc` holds shell setup only. Machine-specific ones
+  go in `~/.aliasrc.local` (untracked), loaded last. Code rules are in `AGENTS.md`.
+- Shell tests: 26 of 26 pass on macOS; they also passed on a Linux machine before the last
+  alias removals.
+- `.github/workflows/tests.yml` runs the shell tests on Linux and macOS and the PowerShell
+  tests (Pester 5) on Windows, on every pull request.
+- The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
+- A ruleset protects `main` (confirmed by the owner, 2026-12-10).
 
 ## Open items
 
 None is urgent; the owner picks.
 
-1. `.DS_Store` is tracked and there is no `.gitignore`.
-2. `install.sh` runs remote installer scripts from moving branches (zplug `master`, Homebrew
+1. `install.sh` runs remote installer scripts from moving branches (zplug `master`, Homebrew
    `HEAD`). Pin zplug to a commit for stricter installs.
-3. The tests never run in CI. A small workflow is free on a public repository (it must follow
-   the "Workflows" rule in `AGENTS.md`).
-4. `.agents/skills/` is vendored without a note on its source or licence.
-5. Owner: confirm a ruleset protects `main` (Settings → Rules → Rulesets).
+2. PowerShell `reload` has no lasting effect (it dot-sources inside a function scope). Use
+   `. $PROFILE` instead.
+3. `ghcs`/`ghce`/`ghcg` use the `gh copilot` extension, which GitHub is believed to have
+   retired (not verified).
 
 ## Next actions
 
-- Agent standard step 5b (`rbf7-platform-iac` ADR-007, amended 2026-11-21), owner 2026-11-21:
-  `AGENTS.md` gets the required section "Delegate simple work to cheaper subagents" (revised
-  wording, tested in fresh Opus sessions) and the standard org-wide block; `.claude/CLAUDE.md` a
-  two-line reminder in the owner's words. PR on `claude/adopt-subagent-rule`; docs and agent config
-  only. Owner: merge.
-
-1. Owner: item 5, then any other item.
+1. **Pending, on the owner's Windows PC:** check the profile loads, that
+   `Get-Command gl, gcm, gcb` shows three functions and that `'abc' | grep a` matches.
+2. Owner: merge the pull request.
+3. **With the owner, later:** review the repository's two rulesets.
