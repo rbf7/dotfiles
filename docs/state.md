@@ -1,6 +1,6 @@
 # Project state
 
-**Last updated:** 2026-12-10 (bug fixes, alias cleanup, tests, CI workflow, housekeeping).
+**Last updated:** 2026-12-10 (PR #5 merged: bug fixes, alias cleanup, tests, CI).
 
 ## Where we are
 
@@ -8,8 +8,9 @@
   theme, installed by `install.sh` (`README.md`, `README_PowerShell.md`).
 - Every shared alias lives in `aliasrc`; `.zshrc` holds shell setup only. Machine-specific ones
   go in `~/.aliasrc.local` (untracked), loaded last. Code rules are in `AGENTS.md`.
-- PR #5 (2026-12-10), first CI run: shell tests 26 of 26 on Linux and macOS, PowerShell tests
-  23 of 23 on Windows.
+- PR #5 merged 2026-12-10 with all tests passing on Linux, macOS and Windows. The profile also
+  passed the owner's test on Windows; Claude Code cannot be installed on that machine, so `cld`
+  was not tried there.
 - `.github/workflows/tests.yml` runs the shell tests on Linux and macOS and the PowerShell
   tests (Pester 5) on Windows, on every pull request.
 - The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
@@ -34,9 +35,10 @@ None is urgent; the owner picks.
 1. zplug has had no release since 2017. Consider loading the plugins from Homebrew/apt
    packages instead. (Decided 2026-12-10: do not pin its version.)
 2. `install.sh` runs the Homebrew installer from its moving `HEAD` branch.
+3. PowerShell lacks some useful Zsh shortcuts (`ff`, `ex`, `psg`, `hgrep`). Offered to the
+   owner, not decided.
 
 ## Next actions
 
-1. Owner: merge PR #5. The profile passed the owner's test on Windows (2026-12-10); Claude Code
-   cannot be installed on that machine, so `cld` was not tried there.
-2. Owner: run `scoopup` once on Windows (added after that test).
+1. Owner: run `scoopup` once on Windows (added after the Windows test; CI tested it only with a
+   stand-in for Scoop).
