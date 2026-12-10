@@ -15,6 +15,8 @@ New-Item -ItemType Directory -Force -Path (Split-Path $PROFILE)
 
 # 3. Copy or symlink the profile
 # Option A — symlink (recommended, stays in sync with your dotfiles repo)
+# Needs Developer Mode (Settings → System → For developers) or a terminal run
+# as Administrator. If you have neither, use option B.
 New-Item -ItemType SymbolicLink -Path $PROFILE `
   -Target "C:\path\to\dotfiles\Microsoft.PowerShell_profile.ps1" -Force
 
