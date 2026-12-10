@@ -79,13 +79,19 @@ Install-Module PSReadLine -Force -Scope CurrentUser
 
 ## Prompt
 
-The Oh My Posh tokyo theme shows:
+The Oh My Posh `tokyo-dev` theme shows:
 
-- Git branch + dirty state
-- Current directory
-- Exit code indicator
-- Python version
-- Time on the right
+| Side | What | When |
+|------|------|------|
+| Left | Windows icon, user@host, current folder | Always |
+| Left | Git branch, `*` for uncommitted changes, `↑` / `↓` for commits to push or pull | In a Git repository |
+| Left | Python version | In a Python project |
+| Right | `took 12.4s` | The last command ran for 2 seconds or more |
+| Right | AWS profile and region (`aws:`) | AWS is set up |
+| Right | Azure subscription (`az:`) | Signed in to Azure |
+| Right | Memory in use, `ok` or the error code, time | Always |
+
+The right side is hidden when the window is too narrow for it. The theme needs a current Oh My Posh (config version 4): run `scoopup` if parts are missing.
 
 If Oh My Posh is installed but no theme file is found, the profile draws a simple prompt in the same **Tokyo Night** colours. Without Oh My Posh it prints install instructions and you keep the default prompt.
 

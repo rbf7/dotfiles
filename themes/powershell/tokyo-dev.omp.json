@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
-  "version": 3,
+  "version": 4,
   "final_space": true,
   "blocks": [
     {
@@ -29,17 +29,16 @@
           "type": "git",
           "style": "plain",
           "foreground": "#9ece6a",
-          "properties": {
-            "branch_icon": "",
-            "fetch_status": true
+          "options": {
+            "branch_icon": ""
           },
-          "template": "{{ if .HEAD }} ({{ .HEAD }}{{ if or .Working.Changed .Staging.Changed }}*{{ end }}){{ end }}"
+          "template": "{{ if .HEAD }} ({{ .HEAD }}{{ if or .Working.Changed .Staging.Changed }}*{{ end }}{{ if or (gt .Ahead 0) (gt .Behind 0) }} {{ .BranchStatus }}{{ end }}){{ end }}"
         },
         {
           "type": "python",
           "style": "plain",
           "foreground": "#ff9e64",
-          "properties": {
+          "options": {
             "display_mode": "environment",
             "fetch_virtual_env": true
           },
@@ -50,7 +49,36 @@
     {
       "type": "prompt",
       "alignment": "right",
+      "overflow": "hide",
       "segments": [
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#e0af68",
+          "options": {
+            "threshold": 2000,
+            "style": "austin"
+          },
+          "template": "took {{ .FormattedMs }}  "
+        },
+        {
+          "type": "aws",
+          "style": "plain",
+          "foreground": "#ff9e64",
+          "template": "aws:{{ .Profile }}{{ if .Region }}@{{ .Region }}{{ end }}  "
+        },
+        {
+          "type": "az",
+          "style": "plain",
+          "foreground": "#7aa2f7",
+          "template": "az:{{ .Name }}  "
+        },
+        {
+          "type": "sysinfo",
+          "style": "plain",
+          "foreground": "#bb9af7",
+          "template": "mem:{{ round .PhysicalPercentUsed 0 }}%  "
+        },
         {
           "type": "status",
           "style": "plain",
@@ -58,13 +86,16 @@
           "foreground_templates": [
             "{{ if gt .Code 0 }}#f7768e{{ end }}"
           ],
+          "options": {
+            "always_enabled": true
+          },
           "template": "{{ if gt .Code 0 }}x {{ .Code }}{{ else }}ok{{ end }}"
         },
         {
           "type": "time",
           "style": "plain",
           "foreground": "#565f89",
-          "properties": {
+          "options": {
             "time_format": "15:04:05"
           },
           "template": " {{ .CurrentDate | date .Format }}"
@@ -73,6 +104,3 @@
     }
   ]
 }
-
-
-
