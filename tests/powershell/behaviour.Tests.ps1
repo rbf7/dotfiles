@@ -51,6 +51,11 @@ Describe 'Profile behaviour' {
         Invoke-WithProfile "`$PROFILE = '$temp'; reload; FromReload" | Should -Be 'reloaded'
     }
 
+    It 'ghcs sends the question to the Copilot CLI' {
+        Invoke-WithProfile "function copilot { `$args -join ' ' }; ghcs list big files" |
+            Should -Match '^-s -p .*list big files$'
+    }
+
     It 'does not alias vim to itself' {
         Invoke-WithProfile '[bool](Get-Alias vim -ErrorAction Ignore)' | Should -Be 'False'
     }

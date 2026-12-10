@@ -237,9 +237,8 @@ _install_zplug_msg() {
     echo ""
     echo "zplug is not installed. It is required for plugins (history search, autosuggestions, completions)."
     echo ""
-    echo "Install via curl (recommended — brew install zplug produces an incomplete install):"
-    echo "  curl -sL --proto-redir -all,https \\"
-    echo "    https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh"
+    echo "Install it (brew install zplug produces an incomplete install):"
+    echo "  git clone https://github.com/zplug/zplug ~/.zplug"
     echo ""
 }
 
@@ -511,32 +510,30 @@ fi
 # 14. GITHUB COPILOT / CODEX CLI
 ############################################
 
-# --- GitHub Copilot CLI (gh copilot) ---
-# Install gh:         brew install gh  (macOS)
-#                     see https://cli.github.com/manual/installation for Debian
-#                     — gh is NOT in the default Debian apt repo, needs GitHub's repo
-# Install extension:  gh extension install github/gh-copilot
+# --- GitHub Copilot CLI ---
+# Install:  brew install --cask copilot-cli     (macOS)
+#           npm install -g @github/copilot      (Linux, needs Node 22+)
 # Usage:
-#   ghcs "how do I find files modified in the last 7 days"  — suggest shell cmd
-#   ghce "explain git rebase -i HEAD~3"                     — explain a command
-#   ghcg "undo last commit but keep changes"                — git-specific suggest
+#   ghcs "find files modified in the last 7 days"  — suggest a shell command
+#   ghce "git rebase -i HEAD~3"                    — explain a command or error
+#   ghcg "undo last commit but keep changes"       — suggest a git command
 
-if command -v gh >/dev/null 2>&1; then
-    # Suggest a shell command
-    function ghcs() { gh copilot suggest -t shell "$*" }
-    # Explain a command or error
-    function ghce() { gh copilot explain "$*" }
-    # Git-specific suggest
-    function ghcg() { gh copilot suggest -t git "$*" }
-
-    # gh tab completion (zsh)
-    if command -v gh >/dev/null 2>&1; then
-        eval "$(gh completion -s zsh 2>/dev/null)"
+_copilot_ask() {
+    if ! command -v copilot >/dev/null 2>&1; then
+        echo "GitHub Copilot CLI not found. macOS: brew install --cask copilot-cli  |  Linux: npm install -g @github/copilot"
+        return 1
     fi
-else
-    function ghcs() { echo "gh CLI not found. macOS: brew install gh  |  Debian: see https://cli.github.com/manual/installation" }
-    function ghce() { echo "gh CLI not found. macOS: brew install gh  |  Debian: see https://cli.github.com/manual/installation" }
-    function ghcg() { echo "gh CLI not found. macOS: brew install gh  |  Debian: see https://cli.github.com/manual/installation" }
+    # -p answers and exits, with no tools pre-approved; -s prints only the answer
+    copilot -s -p "$1"
+}
+
+function ghcs() { _copilot_ask "Suggest a shell command and explain it briefly: $*" }
+function ghce() { _copilot_ask "Explain this command or error: $*" }
+function ghcg() { _copilot_ask "Suggest a git command and explain it briefly: $*" }
+
+# gh tab completion (zsh)
+if command -v gh >/dev/null 2>&1; then
+    eval "$(gh completion -s zsh 2>/dev/null)"
 fi
 
 

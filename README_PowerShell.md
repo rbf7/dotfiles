@@ -260,16 +260,13 @@ charm myproject # open specific project
 ### Install
 
 ```powershell
-# 1. Install gh CLI
-scoop install gh
+# 1. Install GitHub Copilot CLI (or: scoop install copilot-cli)
+winget install GitHub.Copilot
 
-# 2. Authenticate
-gh auth login
+# 2. Run it once to sign in
+copilot
 
-# 3. Install Copilot extension
-gh extension install github/gh-copilot
-
-# 4. Install OpenAI Codex CLI
+# 3. Install OpenAI Codex CLI
 npm install -g @openai/codex
 ```
 

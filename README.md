@@ -123,14 +123,13 @@ Plugins load gracefully — if `zplug` isn't installed, the config tells you how
 
 ### Install zplug
 
-Use the official curl installer on all platforms (recommended):
+Clone it into `~/.zplug` on all platforms (recommended). Update it later with `git -C ~/.zplug pull`:
 
 ```bash
-curl -sL --proto-redir -all,https \
-  https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh
+git clone https://github.com/zplug/zplug ~/.zplug
 ```
 
-> Note: avoid `brew install zplug` here; this repo expects the curl layout for consistent behavior.
+> Note: avoid `brew install zplug` here; this repo expects the `~/.zplug` layout for consistent behavior.
 
 ### Troubleshooting: "Failed to install" on macOS
 
@@ -139,7 +138,7 @@ There are several possible causes:
 **Cause 1 — Homebrew creates a broken/incomplete zplug directory.**
 `brew install zplug` can create `/opt/homebrew/opt/zplug` but leave it missing `init.zsh`, `autoload/`, `bin/` and other required files. If the directory exists but is hollow, any `ZPLUG_HOME` check against the directory alone (not `init.zsh`) will wrongly trust it.
 
-The `.zshrc` now guards against this by checking for `init.zsh` inside each candidate path, and prefers `~/.zplug` (the curl install) over Homebrew paths.
+The `.zshrc` now guards against this by checking for `init.zsh` inside each candidate path, and prefers `~/.zplug` (the cloned install) over Homebrew paths.
 
 **Cause 2 — `$ZPLUG_HOME` points to the wrong place.**
 Homebrew does not export `ZPLUG_HOME` automatically. Without it set correctly, zplug has no writable location to clone plugins into.
@@ -168,10 +167,9 @@ source ~/.zshrc
 # Remove the broken Homebrew install
 brew uninstall zplug
 
-# Install via curl — always creates a complete ~/.zplug
+# Clone it — always creates a complete ~/.zplug
 # Do NOT use brew install zplug — it creates an incomplete directory
-curl -sL --proto-redir -all,https \
-  https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh
+git clone https://github.com/zplug/zplug ~/.zplug
 
 # Reload and install plugins
 source ~/.zshrc
@@ -409,41 +407,19 @@ On macOS, `aliasrc` also searches JetBrains Toolbox script paths automatically i
 
 ## GitHub Copilot / Codex CLI
 
-### Install `gh` CLI
-
-`gh` is **not** in the default Debian apt repo — it needs GitHub's own apt repository.
+### Install
 
 ```bash
-# macOS
-brew install gh
+# GitHub Copilot CLI
+brew install --cask copilot-cli     # macOS
+npm install -g @github/copilot      # Linux (needs Node 22+)
 
-# Debian / Ubuntu / WSL — must add GitHub's repo first
-curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-  | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] \
-  https://cli.github.com/packages stable main" \
-  | sudo tee /etc/apt/sources.list.d/github-cli.list
-sudo apt update && sudo apt install gh
-
-# Windows (PowerShell — scoop)
-scoop install gh
+# OpenAI Codex CLI
+npm install -g @openai/codex        # any platform with npm
+brew install --cask codex           # macOS alternative
 ```
 
-### Install Copilot extension and Codex CLI
-
-```bash
-# Authenticate first
-gh auth login
-
-# Install Copilot extension (all platforms)
-gh extension install github/gh-copilot
-
-# Install OpenAI Codex CLI (all platforms with npm)
-npm install -g @openai/codex
-
-# macOS alternative
-brew install --cask codex
-```
+Run `copilot` once to sign in. It works on the Copilot Free plan, within its usage allowance.
 
 ### Commands
 
@@ -526,7 +502,7 @@ To add any of these, copy the pattern from an existing language block in `precmd
 4. On macOS, checks for **Homebrew** and offers to install it. If you decline, the steps that need it are skipped
 5. Checks if **Zsh** is installed — installs it if not
 6. Offers to set Zsh as your **default shell** if it isn't already
-7. Checks if **zplug** is installed — offers to install via curl if not (never `brew install zplug` — Homebrew produces an incomplete install). If already installed, automatically clears any ghost entries from `~/.zplug/packages.zsh` that would cause `Failed to install` errors
+7. Checks if **zplug** is installed — offers to clone it into `~/.zplug` if not (never `brew install zplug` — Homebrew produces an incomplete install). If already installed, automatically clears any ghost entries from `~/.zplug/packages.zsh` that would cause `Failed to install` errors
 8. Checks if **autojump** is installed — offers to install it if not
 9. Checks if **fzf** is installed — offers to install it if not. On Linux/WSL without Homebrew, warns that the apt version is old (<0.48) and the legacy `key-bindings.zsh` fallback will be used for Ctrl+R / Ctrl+Space
 10. Reports which **optional dev tools** are missing (git, docker, node, python3, terraform, go, rust, ruby, php, java, **fzf**) with the right install command for your OS

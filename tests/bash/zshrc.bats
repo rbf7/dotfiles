@@ -114,3 +114,19 @@ ZPLUG
   [ "$status" -eq 0 ]
   [[ "$output" == *"OS"* ]]
 }
+
+@test '.zshrc ghcs sends the question to the Copilot CLI' {
+  make_stub_cmd "$TEST_BIN" copilot 'printf "%s\n" "$@"'
+
+  run env HOME="$TEST_HOME" PATH="$TEST_BIN:/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; ghcs list big files"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"-p"* && "$output" == *"list big files"* ]]
+}
+
+@test '.zshrc ghcs says how to install the Copilot CLI when it is missing' {
+  run env HOME="$TEST_HOME" PATH="/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; ghcs anything"
+
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Copilot CLI not found"* ]]
+}

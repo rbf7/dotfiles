@@ -72,3 +72,18 @@ run_installer() {
 
   [ "$status" -eq 0 ]
 }
+
+@test 'install.sh clones zplug when asked' {
+  local p
+  for p in /usr/share/zplug /usr/local/opt/zplug /opt/homebrew/opt/zplug; do
+    if [ -f "$p/init.zsh" ]; then skip "zplug is installed system-wide"; fi
+  done
+  command rm -r "$TEST_HOME/.zplug"
+  make_stub_cmd "$TEST_BIN" git 'if [[ "${1:-}" == clone ]]; then mkdir -p "$3"; : >"$3/init.zsh"; fi'
+
+  run env HOME="$TEST_HOME" SHELL="$TEST_BIN/zsh" PATH="$TEST_BIN:$PATH" \
+    bash "$REPO_ROOT/install.sh" <<<"y"
+
+  [ "$status" -eq 0 ]
+  [ -f "$TEST_HOME/.zplug/init.zsh" ]
+}

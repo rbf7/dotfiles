@@ -14,5 +14,5 @@ Invoke-Pester -Path .\tests\powershell
 
 ## Not covered
 
-- `edit-profile`, the VPN functions, the `gh copilot` shortcuts.
+- `edit-profile`, the VPN functions.
 - The prompt itself (Oh My Posh).

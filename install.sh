@@ -209,12 +209,15 @@ else
   warn "zplug not found."
   printf "  Install zplug now? [y/N] "; read -r _reply
   if [[ "$_reply" =~ ^[Yy]$ ]]; then
-    # Always use curl — brew install zplug creates an incomplete directory
+    # Clone it directly — brew install zplug creates an incomplete directory
     # that causes "Failed to install" plugin errors.
-    info "Installing zplug via curl (recommended over Homebrew)..."
-    curl -sL --proto-redir -all,https \
-      https://raw.githubusercontent.com/zplug/zplug/master/scripts/install.sh | zsh
-    success "zplug installed."
+    info "Cloning zplug into $ZPLUG_HOME ..."
+    if git clone https://github.com/zplug/zplug "$ZPLUG_HOME"; then
+      success "zplug installed."
+    else
+      warn "Could not clone zplug (is git installed, and $ZPLUG_HOME empty?)."
+      warn "Plugins will not load until it is installed."
+    fi
   else
     warn "Skipping zplug. Plugins will not load until it is installed."
   fi

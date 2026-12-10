@@ -447,34 +447,28 @@ function charm {
 # 7. GITHUB COPILOT / CODEX CLI
 # =============================================================================
 
-# --- GitHub Copilot CLI (gh copilot) ---
-# Install: scoop install gh  then: gh extension install github/gh-copilot
+# --- GitHub Copilot CLI ---
+# Install: winget install GitHub.Copilot   (or: scoop install copilot-cli)
 # Usage:
-#   ghcs "how do I list files by size"     — suggest a shell command
+#   ghcs "how do I list files by size"     — suggest a command
 #   ghce "why is my docker build failing"  — explain a command or error
-if (Get-Command gh -ErrorAction SilentlyContinue) {
-    # Aliases for gh copilot suggest and explain
-    function ghcs {
-        gh copilot suggest -t shell @args
+#   ghcg "undo my last commit"             — suggest a git command
+function Invoke-CopilotPrompt([string] $Prompt) {
+    if (-not (Get-Command copilot -ErrorAction SilentlyContinue)) {
+        Write-Host "GitHub Copilot CLI not found. Install: winget install GitHub.Copilot" -ForegroundColor Yellow
+        return
     }
-    function ghce {
-        gh copilot explain @args
-    }
+    # -p answers and exits, with no tools pre-approved; -s prints only the answer
+    copilot -s -p $Prompt
+}
 
-    # git-specific suggest shorthand
-    function ghcg {
-        gh copilot suggest -t git @args
-    }
+function ghcs { Invoke-CopilotPrompt "Suggest a PowerShell command and explain it briefly: $args" }
+function ghce { Invoke-CopilotPrompt "Explain this command or error: $args" }
+function ghcg { Invoke-CopilotPrompt "Suggest a git command and explain it briefly: $args" }
 
-    # Tab completion for gh if not already registered
-    if (-not (Get-Command __gh_complete -ErrorAction SilentlyContinue)) {
-        gh completion -s powershell | Out-String | Invoke-Expression
-    }
-} else {
-    # gh not installed — define stubs that explain how to install
-    function ghcs { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
-    function ghce { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
-    function ghcg { Write-Host "gh CLI not found. Install: scoop install gh" -ForegroundColor Yellow }
+# Tab completion for gh if not already registered
+if ((Get-Command gh -ErrorAction SilentlyContinue) -and -not (Get-Command __gh_complete -ErrorAction SilentlyContinue)) {
+    gh completion -s powershell | Out-String | Invoke-Expression
 }
 
 
