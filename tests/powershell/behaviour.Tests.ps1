@@ -30,6 +30,13 @@ Describe 'Profile behaviour' {
         Invoke-WithProfile "$stubs; (gitpush 'msg') -join [char]44" | Should -Match 'add,commit$'
     }
 
+    It 'scoopup updates, then deletes old versions and downloads' {
+        $stub = "function scoop { `"scoop `$args`" }"
+
+        Invoke-WithProfile "$stub; (scoopup) -join [char]44" |
+            Should -Be 'scoop update,scoop update *,scoop cleanup *,scoop cache rm *'
+    }
+
     It 'gitpush does nothing unless you answer yes' {
         $stubs = "function Read-Host { 'n' }; function git { if (`$args[0] -eq 'status') { ' M file' } else { `$args[0] }; `$global:LASTEXITCODE = 0 }"
 

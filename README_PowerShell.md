@@ -199,6 +199,7 @@ The profile removes the built-in `gl`, `gcm` and `gcb` aliases (`Get-Location`, 
 |-------|---------|
 | `devinfo` | Print all installed tool versions |
 | `reload` | Run the profile again (`. $PROFILE`) |
+| `scoopup` | Update Scoop and every app, then delete old versions and downloads |
 | `ports` | Show listening ports |
 | `myip` | Print public IP |
 | `path` | Print `$PATH` one entry per line |

@@ -356,7 +356,7 @@ All aliases are defined in `aliasrc`. Note that `rm`, `cp` and `mv` ask before o
 
 | Alias | Command |
 |-------|---------|
-| `brewup` | `brew update && brew upgrade && brew cleanup` |
+| `brewup` | `brew update && brew upgrade && brew cleanup --scrub --prune=all` — update everything, delete old versions and downloads |
 | `brewlist` | `brew list` |
 | `pbc` | `pbcopy` — pipe to clipboard |
 | `pbp` | `pbpaste` — paste from clipboard |

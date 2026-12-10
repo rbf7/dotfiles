@@ -87,6 +87,17 @@ setup() {
   [[ "$output" == *"echo local"* ]]
 }
 
+@test 'aliasrc brewup updates, upgrades, then deletes old versions and downloads' {
+  local bin="${BATS_TEST_TMPDIR}/bin"
+  make_stub_cmd "$bin" brew 'echo "brew $*"'
+
+  # OSTYPE is set so the macOS aliases are also tested on Linux.
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "OSTYPE=darwin; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; eval brewup"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = $'brew update\nbrew upgrade\nbrew cleanup --scrub --prune=all' ]
+}
+
 @test 'aliasrc defines the VS Code and AI shortcuts' {
   run env HOME="$BATS_TEST_TMPDIR" zsh -c "source '$REPO_ROOT/aliasrc'; alias vsc cldc cxc copr"
 

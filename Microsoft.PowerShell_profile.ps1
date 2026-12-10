@@ -355,6 +355,19 @@ function dkps   { docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 function dkclean{ docker system prune @args } # prompts unless you pass -f
 function dklogs { docker logs -f @args }
 
+# --- Scoop ---
+# Update Scoop and every app, then delete old versions and all downloaded files.
+function scoopup {
+    if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+        Write-Host "Scoop is not installed: https://scoop.sh" -ForegroundColor Yellow
+        return
+    }
+    scoop update          # Scoop itself and its app lists
+    scoop update '*'      # every installed app
+    scoop cleanup '*'     # old versions
+    scoop cache rm '*'    # downloaded files
+}
+
 # --- Utilities ---
 function ports  { netstat -ano | Select-String "LISTENING" }
 function myip   { (Invoke-RestMethod https://ifconfig.me/ip).Trim() }

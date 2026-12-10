@@ -347,7 +347,8 @@ fi
 
 # --- macOS ---
 if [[ "$OSTYPE" == darwin* ]]; then
-    alias brewup='brew update && brew upgrade && brew cleanup'
+    # Update everything, then delete old versions and all downloaded files.
+    alias brewup='brew update && brew upgrade && brew cleanup --scrub --prune=all'
     alias brewinfo='brew info'
     alias brewlist='brew list'
     # Clipboard shortcuts (macOS only)

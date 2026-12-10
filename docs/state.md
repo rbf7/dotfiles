@@ -16,6 +16,10 @@
 - Secret scanning and push protection are on (2026-12-10).
 - One ruleset, `protect main`; admins can bypass it only through a pull request. The owner had the unused tag ruleset `disable-main` deleted
   (2026-12-10).
+- `brewup` (macOS) and `scoopup` (Windows) update everything, then delete old versions and
+  downloaded files.
+- Git history was rewritten on 2026-12-10 to correct commit author details: clones made before
+  that must be cloned again.
 - IntelliJ and PyCharm launchers removed (owner, 2026-12-10). AI shortcuts in both shells:
   `cld`, `cx`, `cop` (+ `c` continue, `r` resume).
 - `ghcs`/`ghce`/`ghcg` use the GitHub Copilot CLI (`copilot`); the old `gh` extension was
@@ -33,7 +37,6 @@ None is urgent; the owner picks.
 
 ## Next actions
 
-1. **Pending, on the owner's Windows PC:** try the profile in real use. CI cannot check the
-   Oh My Posh prompt or `mise`. Also: `Get-Command gl, gcm, gcb` shows three functions and
-   `'abc' | grep a` matches.
-2. Owner: merge the pull request after the Windows test.
+1. Owner: merge PR #5. The profile passed the owner's test on Windows (2026-12-10); Claude Code
+   cannot be installed on that machine, so `cld` was not tried there.
+2. Owner: run `scoopup` once on Windows (added after that test).
