@@ -27,6 +27,8 @@ STUB
   chmod +x "$bindir/$name"
 }
 
+# Single quotes on purpose: the stub bodies expand when a stub runs, not here.
+# shellcheck disable=SC2016
 seed_install_env() {
   local home_dir="$1"
   local bin_dir="$2"
