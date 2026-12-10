@@ -1,0 +1,42 @@
+name: shell tests
+
+# Only when the shell files or their tests change. No run after merging:
+# main only changes through pull requests, which have already been tested.
+on:
+  pull_request:
+    paths:
+      - '.zshrc'
+      - '.aliasrc'
+      - 'install.sh'
+      - 'tests/bash/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/shell-tests.yml'
+      - '!**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shell-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install zsh
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      # Preinstalled on the Linux runner. It does not support zsh, so only the Bash files.
+      - name: ShellCheck
+        if: runner.os == 'Linux'
+        run: shellcheck install.sh tests/bash/test_helper.bash
+      - run: npm ci
+      - run: npx bats tests/bash </dev/null

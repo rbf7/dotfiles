@@ -15,6 +15,8 @@ New-Item -ItemType Directory -Force -Path (Split-Path $PROFILE)
 
 # 3. Copy or symlink the profile
 # Option A — symlink (recommended, stays in sync with your dotfiles repo)
+# Needs Developer Mode (Settings → System → For developers) or a terminal run
+# as Administrator. If you have neither, use option B.
 New-Item -ItemType SymbolicLink -Path $PROFILE `
   -Target "C:\path\to\dotfiles\Microsoft.PowerShell_profile.ps1" -Force
 
@@ -77,13 +79,19 @@ Install-Module PSReadLine -Force -Scope CurrentUser
 
 ## Prompt
 
-The Oh My Posh tokyo theme shows:
+The Oh My Posh `tokyo-dev` theme shows:
 
-- Git branch + dirty state
-- Current directory
-- Exit code indicator
-- Python version
-- Time on the right
+| Side | What | When |
+|------|------|------|
+| Left | Windows icon, user@host, current folder | Always |
+| Left | Git branch, `*` for uncommitted changes, `↑` / `↓` for commits to push or pull | In a Git repository |
+| Left | Python version | In a Python project |
+| Right | `took 12.4s` | The last command ran for 2 seconds or more |
+| Right | AWS profile and region (`aws:`) | `$env:AWS_PROFILE` is set, or your default profile has a region. `aws sso login --profile x` alone does not set it |
+| Right | Azure subscription (`az:`) | Signed in to Azure |
+| Right | Memory in use, `ok` or the error code, time | Always |
+
+The right side is hidden when the window is too narrow for it. The theme needs a current Oh My Posh (config version 4): run `scoopup` if parts are missing.
 
 If Oh My Posh is installed but no theme file is found, the profile draws a simple prompt in the same **Tokyo Night** colours. Without Oh My Posh it prints install instructions and you keep the default prompt.
 

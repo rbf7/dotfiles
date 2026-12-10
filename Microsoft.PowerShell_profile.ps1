@@ -202,7 +202,7 @@ function devinfo {
 
 
 # =============================================================================
-# 5. ALIASES — mirrors aliasrc from Zsh config
+# 5. ALIASES — mirrors .aliasrc from Zsh config
 # =============================================================================
 
 # --- Navigation ---
@@ -373,7 +373,6 @@ function ports  { netstat -ano | Select-String "LISTENING" }
 function myip   { (Invoke-RestMethod https://ifconfig.me/ip).Trim() }
 function path   { $env:PATH -split ";" }
 function now    { Get-Date -Format "yyyy-MM-dd HH:mm:ss" }
-function cls    { Clear-Host }
 
 # reload — run the profile again in the current session.
 # A plain function cannot: whatever it dot-sources vanishes when it returns.

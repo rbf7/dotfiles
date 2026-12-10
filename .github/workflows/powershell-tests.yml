@@ -1,0 +1,28 @@
+name: powershell tests
+
+# Only when the PowerShell profile, its theme or its tests change. No run after
+# merging: main only changes through pull requests, which have already been tested.
+on:
+  pull_request:
+    paths:
+      - 'Microsoft.PowerShell_profile.ps1'
+      - 'themes/**'
+      - 'tests/powershell/**'
+      - '.github/workflows/powershell-tests.yml'
+      - '!**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: powershell-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  powershell:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - shell: pwsh
+        run: Invoke-Pester -Path tests/powershell -CI
