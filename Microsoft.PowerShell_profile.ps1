@@ -401,48 +401,6 @@ function vscd { code --diff @args }             # diff two files: vscd file1 fil
 function vsca { code --add @args }              # add folder to current workspace
 
 
-# --- IntelliJ IDEA ---
-# Opens current directory or a specific file/project in IDEA
-# Requires: Tools → Create Command-line Launcher in IDEA (creates 'idea' binary)
-function idea {
-    $ideaCmd = Get-Command idea -CommandType Application -ErrorAction SilentlyContinue
-    if ($ideaCmd) {
-        & $ideaCmd.Source @args
-    } else {
-        # Fallback: try common install paths
-        $ideaPaths = @(
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\IDEA-U\ch-0\*\bin\idea64.exe",
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\IDEA-C\ch-0\*\bin\idea64.exe",
-            "C:\Program Files\JetBrains\IntelliJ IDEA*\bin\idea64.exe"
-        )
-        $ideaBin = $ideaPaths | ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
-                   Select-Object -First 1
-        if ($ideaBin) { & $ideaBin.FullName @args }
-        else { Write-Host "IDEA not found. Enable 'idea' CLI in Tools → Create Command-line Launcher." -ForegroundColor Yellow }
-    }
-}
-
-
-# --- PyCharm ---
-# Requires: Tools → Create Command-line Launcher in PyCharm (creates 'charm' binary)
-function charm {
-    $charmCmd = Get-Command charm -CommandType Application -ErrorAction SilentlyContinue
-    if ($charmCmd) {
-        & $charmCmd.Source @args
-    } else {
-        $charmPaths = @(
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\PyCharm-P\ch-0\*\bin\pycharm64.exe",
-            "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\PyCharm-C\ch-0\*\bin\pycharm64.exe",
-            "C:\Program Files\JetBrains\PyCharm*\bin\pycharm64.exe"
-        )
-        $charmBin = $charmPaths | ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
-                    Select-Object -First 1
-        if ($charmBin) { & $charmBin.FullName @args }
-        else { Write-Host "PyCharm not found. Enable 'charm' CLI in Tools → Create Command-line Launcher." -ForegroundColor Yellow }
-    }
-}
-
-
 # =============================================================================
 # 7. GITHUB COPILOT / CODEX CLI
 # =============================================================================
@@ -498,6 +456,20 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
         Write-Host "Install: npm install -g @openai/codex" -ForegroundColor DarkGray
     }
 }
+
+
+# --- AI assistant shortcuts ---
+# Same pattern for each: plain = start, c = continue the last conversation here,
+# r = choose one to resume
+function cld  { claude @args }
+function cldc { claude --continue @args }
+function cldr { claude --resume @args }
+function cx   { codex @args }
+function cxc  { codex resume --last @args }
+function cxr  { codex resume @args }
+function cop  { copilot @args }
+function copc { copilot --continue @args }
+function copr { copilot --resume @args }
 
 
 # =============================================================================

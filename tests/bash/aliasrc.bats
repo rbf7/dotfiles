@@ -76,9 +76,9 @@ setup() {
   [[ "$output" == *"echo local"* ]]
 }
 
-@test 'aliasrc defines the editor shortcuts' {
-  run env HOME="$BATS_TEST_TMPDIR" zsh -c "source '$REPO_ROOT/aliasrc'; alias vsc vscd vsca && whence -w idea-here charm-here"
+@test 'aliasrc defines the VS Code and AI shortcuts' {
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "source '$REPO_ROOT/aliasrc'; alias vsc cldc cxc copr"
 
   [ "$status" -eq 0 ]
-  [[ "$output" == *"charm-here: function"* ]]
+  [[ "$output" == *"claude --continue"* && "$output" == *"codex resume --last"* ]]
 }

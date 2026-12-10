@@ -19,18 +19,6 @@ Describe 'README_PowerShell consistency with profile' {
         $script:profileContent | Should -Match 'if \(\$env:TERM_PROGRAM -eq "vscode"\)'
     }
 
-    It 'documents IDEA fallback behavior and profile has fallback path scan' {
-        $script:readmeContent | Should -Match 'falls back to searching common JetBrains Toolbox install paths'
-        $script:profileContent | Should -Match '\$ideaPaths = @\('
-        $script:profileContent | Should -Match 'IDEA-U\\ch-0\\\*\\bin\\idea64\.exe'
-    }
-
-    It 'documents PyCharm launcher and profile has fallback path scan' {
-        $script:readmeContent | Should -Match 'create the `charm` binary'
-        $script:profileContent | Should -Match '\$charmPaths = @\('
-        $script:profileContent | Should -Match 'PyCharm-P\\ch-0\\\*\\bin\\pycharm64\.exe'
-    }
-
     It 'documents profile-home OMP theme preference and profile references tokyo-dev path' {
         $script:readmeContent | Should -Match 'PowerShell profile directory'
         $script:readmeContent | Should -Match 'themes/powershell/tokyo-dev\.omp\.json'

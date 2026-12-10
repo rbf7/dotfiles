@@ -585,8 +585,7 @@ _show_setup_help() {
     reload          — reload this config
     j <pattern>     — autojump to a frequent directory
     vsc             — open current dir in VS Code
-    idea-here       — open current dir in IntelliJ IDEA
-    charm-here      — open current dir in PyCharm
+    cld / cx / cop  — Claude Code / Codex / Copilot (add c = continue, r = resume)
     ghcs "query"    — Copilot: suggest a shell command
     ghce "query"    — Copilot: explain a command or error
     ghcg "query"    — Copilot: suggest a git command

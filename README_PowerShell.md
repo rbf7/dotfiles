@@ -233,29 +233,19 @@ Shell integration activates automatically when PowerShell runs inside VS Code's 
 | `vscd file1 file2` | Open diff view |
 | `vsca folder` | Add folder to current workspace |
 
-### IntelliJ IDEA
-
-Requires enabling the command-line launcher first: **Tools → Create Command-line Launcher** inside IDEA. This creates the `idea` binary on your PATH.
-
-```powershell
-idea .          # open current directory
-idea myproject  # open specific project
-```
-
-The profile falls back to searching common JetBrains Toolbox install paths if `idea` isn't on PATH yet.
-
-### PyCharm
-
-Same as IDEA — enable via **Tools → Create Command-line Launcher** to create the `charm` binary.
-
-```powershell
-charm .         # open current directory
-charm myproject # open specific project
-```
-
 ---
 
-## GitHub Copilot / Codex CLI
+## AI Assistants: Claude Code, Codex, GitHub Copilot
+
+### Shortcuts
+
+| Start | Continue last | Choose one to resume | Tool |
+|-------|---------------|----------------------|------|
+| `cld` | `cldc` | `cldr` | Claude Code |
+| `cx` | `cxc` | `cxr` | OpenAI Codex |
+| `cop` | `copc` | `copr` | GitHub Copilot CLI |
+
+Install Claude Code with `npm install -g @anthropic-ai/claude-code`.
 
 ### Install
 

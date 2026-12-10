@@ -36,20 +36,6 @@ Describe 'Microsoft.PowerShell_profile.ps1' {
         $script:profileContent | Should -Match '\$vscodeIntegrationPath\s*=\s*code --locate-shell-integration-path pwsh'
     }
 
-    It 'resolves idea launcher as external application, not function recursion' {
-        $script:profileContent | Should -Match 'Get-Command idea -CommandType Application -ErrorAction SilentlyContinue'
-        $script:profileContent | Should -Match '& \$ideaCmd\.Source @args'
-        $script:profileContent | Should -Not -Match '& idea @args'
-        $script:profileContent | Should -Match '& \$ideaBin\.FullName @args'
-    }
-
-    It 'resolves charm launcher as external application, not function recursion' {
-        $script:profileContent | Should -Match 'Get-Command charm -CommandType Application -ErrorAction SilentlyContinue'
-        $script:profileContent | Should -Match '& \$charmCmd\.Source @args'
-        $script:profileContent | Should -Not -Match '& charm @args'
-        $script:profileContent | Should -Match '& \$charmBin\.FullName @args'
-    }
-
     It 'keeps defensive alias-force pattern for custom aliases' {
         $script:profileContent | Should -Match 'Set-Alias -Name gpush -Value gitpush\s+-Force'
         $script:profileContent | Should -Match 'Set-Alias -Name gup\s+-Value gitupdate\s+-Force'

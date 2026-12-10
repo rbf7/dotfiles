@@ -345,7 +345,7 @@ fi
 
 
 ############################################
-# EDITORS & IDEs
+# EDITORS
 ############################################
 
 # --- VS Code ---
@@ -353,38 +353,27 @@ alias vsc='code .'                        # open current dir in VS Code
 alias vscd='code --diff'                  # diff two files: vscd file1 file2
 alias vsca='code --add'                   # add folder to current workspace
 
-# --- IntelliJ IDEA ---
-# Requires: Tools → Create Command-line Launcher in IDEA (creates 'idea' binary)
-# On macOS via Toolbox it's usually at /usr/local/bin/idea
-if ! command -v idea >/dev/null 2>&1; then
-    # Try common Toolbox locations on macOS
-    for _idea_path in \
-        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/idea" \
-        "/usr/local/bin/idea"
-    do
-        if [ -x "$_idea_path" ]; then
-            alias idea="'$_idea_path'"
-            break
-        fi
-    done
-fi
-# Open current dir in IDEA if no args given
-idea-here() { idea "${1:-.}"; }
 
-# --- PyCharm ---
-# Requires: Tools → Create Command-line Launcher in PyCharm (creates 'charm' binary)
-if ! command -v charm >/dev/null 2>&1; then
-    for _charm_path in \
-        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/pycharm" \
-        "/usr/local/bin/charm"
-    do
-        if [ -x "$_charm_path" ]; then
-            alias charm="'$_charm_path'"
-            break
-        fi
-    done
-fi
-charm-here() { charm "${1:-.}"; }
+############################################
+# AI CODING ASSISTANTS
+# Same pattern for each: plain = start, c = continue the last
+# conversation here, r = choose one to resume
+############################################
+
+# --- Claude Code ---
+alias cld='claude'
+alias cldc='claude --continue'
+alias cldr='claude --resume'
+
+# --- OpenAI Codex ---
+alias cx='codex'
+alias cxc='codex resume --last'
+alias cxr='codex resume'
+
+# --- GitHub Copilot ---  (ghcs / ghce / ghcg for one-off questions are in .zshrc)
+alias cop='copilot'
+alias copc='copilot --continue'
+alias copr='copilot --resume'
 
 
 ############################################

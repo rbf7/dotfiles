@@ -9,7 +9,7 @@ npx bats tests/bash
 
 | File | Covers |
 |------|--------|
-| `bash/aliasrc.bats` | `ex`, safe file aliases, `gitpush`, `~/.aliasrc.local`, editor shortcuts |
+| `bash/aliasrc.bats` | `ex`, safe file aliases, `gitpush`, `~/.aliasrc.local`, VS Code and AI shortcuts |
 | `bash/install.bats` | symlinks, backups, zplug ghost entries, macOS without Homebrew |
 | `bash/zshrc.bats` | with and without zplug, missing tools, Codex stubs, keybindings, syntax, aliases only in `aliasrc`, local overrides, `devinfo` |
 

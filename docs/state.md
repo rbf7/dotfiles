@@ -15,6 +15,8 @@
 - The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
 - One ruleset, `protect main`. The owner had the unused tag ruleset `disable-main` deleted
   (2026-12-10).
+- IntelliJ and PyCharm launchers removed (owner, 2026-12-10). AI shortcuts in both shells:
+  `cld`, `cx`, `cop` (+ `c` continue, `r` resume).
 - `ghcs`/`ghce`/`ghcg` use the GitHub Copilot CLI (`copilot`); the old `gh` extension was
   retired in 2025. zplug is installed by `git clone` (its old installer address is gone).
 - CI keeps all three systems: standard runners are free on public repositories. If this one

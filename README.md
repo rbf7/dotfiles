@@ -387,25 +387,19 @@ Shell integration activates automatically when Zsh runs inside VS Code's integra
 | `vscd file1 file2` | Open diff view |
 | `vsca folder` | Add folder to current workspace |
 
-### IntelliJ IDEA / PyCharm
-
-Enable the CLI launcher once inside the IDE: **Tools → Create Command-line Launcher**. This creates `idea` / `charm` on your PATH.
-
-```bash
-idea .      # open current directory in IDEA
-charm .     # open current directory in PyCharm
-
-# Shortcuts defined in aliasrc
-idea-here   # same as: idea .
-charm-here  # same as: charm .
-```
-
-On macOS, `aliasrc` also searches JetBrains Toolbox script paths automatically if the binary isn't on PATH yet:
-`~/Library/Application Support/JetBrains/Toolbox/scripts/`
-
 ---
 
-## GitHub Copilot / Codex CLI
+## AI Assistants: Claude Code, Codex, GitHub Copilot
+
+### Shortcuts
+
+| Start | Continue last | Choose one to resume | Tool |
+|-------|---------------|----------------------|------|
+| `cld` | `cldc` | `cldr` | Claude Code |
+| `cx` | `cxc` | `cxr` | OpenAI Codex |
+| `cop` | `copc` | `copr` | GitHub Copilot CLI |
+
+Install Claude Code with `npm install -g @anthropic-ai/claude-code`.
 
 ### Install
 

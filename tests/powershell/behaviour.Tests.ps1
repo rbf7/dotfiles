@@ -56,6 +56,13 @@ Describe 'Profile behaviour' {
             Should -Match '^-s -p .*list big files$'
     }
 
+    It 'AI shortcuts call the right tool with the right option' {
+        $stubs = "function claude { `"claude `$args`" }; function codex { `"codex `$args`" }; function copilot { `"copilot `$args`" }"
+
+        Invoke-WithProfile "$stubs; (cldc), (cxc), (copr) -join [char]59" |
+            Should -Be 'claude --continue;codex resume --last;copilot --resume'
+    }
+
     It 'does not alias vim to itself' {
         Invoke-WithProfile '[bool](Get-Alias vim -ErrorAction Ignore)' | Should -Be 'False'
     }
