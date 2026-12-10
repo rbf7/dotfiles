@@ -14,8 +14,10 @@
 - PR #5 merged 2026-12-10 with all tests passing on Linux, macOS and Windows. The profile also
   passed the owner's test on Windows; Claude Code cannot be installed on that machine, so `cld`
   was not tried there.
-- `.github/workflows/tests.yml` runs the shell tests on Linux and macOS and the PowerShell
-  tests (Pester 5) on Windows, on every pull request.
+- CI runs on pull requests only, and only what changed (owner, 2026-12-10, to save minutes):
+  `shell-tests.yml` (Linux and macOS) for the shell files and `tests/bash/`,
+  `powershell-tests.yml` (Windows, Pester 5) for the profile, `themes/` and
+  `tests/powershell/`. A new file that tests depend on must be added to the `paths` list.
 - The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
 - Secret scanning and push protection are on (2026-12-10).
 - One ruleset, `protect main`; admins can bypass it only through a pull request. The owner had the unused tag ruleset `disable-main` deleted

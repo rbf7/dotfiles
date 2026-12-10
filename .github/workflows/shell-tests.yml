@@ -1,21 +1,24 @@
-name: tests
+name: shell tests
 
+# Only when the shell files or their tests change. No run after merging:
+# main only changes through pull requests, which have already been tested.
 on:
   pull_request:
     paths:
-      - '**'
-      - '!**/*.md'
-  push:
-    branches: [main]
-    paths:
-      - '**'
+      - '.zshrc'
+      - '.aliasrc'
+      - 'install.sh'
+      - 'tests/bash/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/shell-tests.yml'
       - '!**/*.md'
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: shell-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,11 +40,3 @@ jobs:
         run: shellcheck install.sh tests/bash/test_helper.bash
       - run: npm ci
       - run: npx bats tests/bash </dev/null
-
-  powershell:
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - shell: pwsh
-        run: Invoke-Pester -Path tests/powershell -CI
