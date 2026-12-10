@@ -487,10 +487,18 @@ _check_packages() {
 # 12. ALIASES & CUSTOM RESOURCES
 ############################################
 
-# Every alias lives in aliasrc (machine-specific ones in ~/.aliasrc.local).
+# Every alias lives in .aliasrc (machine-specific ones in ~/.aliasrc.local).
 # Add them there, not here.
-if [ -f "$HOME/aliasrc" ]; then
-    source "$HOME/aliasrc"
+if [ -f "$HOME/.aliasrc" ]; then
+    source "$HOME/.aliasrc"
+else
+    # Not linked yet (installed when the file was called 'aliasrc'): load it
+    # from the repo, found by following the ~/.zshrc link.
+    _repo_aliasrc="${${(%):-%x}:A:h}/.aliasrc"
+    if [ -f "$_repo_aliasrc" ]; then
+        source "$_repo_aliasrc"
+    fi
+    unset _repo_aliasrc
 fi
 
 

@@ -9,7 +9,7 @@ A portable, pure-Zsh configuration that works identically on **WSL**, **Debian/U
 | File | Purpose |
 |------|---------|
 | `.zshrc` | Shell setup — prompt, plugins, history, keybindings |
-| `aliasrc` | All shared aliases and shortcut functions, sourced by `.zshrc` |
+| `.aliasrc` | All shared aliases and shortcut functions, sourced by `.zshrc` |
 | `install.sh` | Installer for macOS, Debian/Ubuntu and WSL |
 | `Microsoft.PowerShell_profile.ps1` | PowerShell profile — see [README_PowerShell.md](README_PowerShell.md) |
 | `themes/` | Oh My Posh theme for PowerShell |
@@ -20,22 +20,18 @@ A portable, pure-Zsh configuration that works identically on **WSL**, **Debian/U
 ## Quick Install
 
 ```bash
-# Clone your dotfiles repo
-git clone git@github.com:you/dotfiles.git ~/dotfiles
-
-# Symlink into home directory
-ln -sf ~/dotfiles/.zshrc ~/.zshrc
-ln -sf ~/dotfiles/aliasrc ~/aliasrc
-
-# Reload
-source ~/.zshrc
+git clone https://github.com/rbf7/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+bash install.sh
 ```
+
+Then open a new terminal. The installer backs up any `~/.zshrc` or `~/.aliasrc` you already have before linking the new ones; see [Installer](#installer).
 
 ---
 
 ## Machine-specific aliases
 
-Put anything that belongs to one machine (server logins, private paths) in `~/.aliasrc.local`. `aliasrc` loads it last if it exists. The file lives outside this repo, so it is never committed; create it by hand on each machine that needs it.
+Put anything that belongs to one machine (server logins, private paths) in `~/.aliasrc.local`. `.aliasrc` loads it last if it exists. The file lives outside this repo, so it is never committed; create it by hand on each machine that needs it.
 
 ```bash
 # ~/.aliasrc.local
@@ -249,7 +245,7 @@ After installing, open a new terminal — bindings register automatically.
 
 ## Alias Reference
 
-All aliases are defined in `aliasrc`. Note that `rm`, `cp` and `mv` ask before overwriting or deleting (`-i`).
+All aliases are defined in `.aliasrc`. Note that `rm`, `cp` and `mv` ask before overwriting or deleting (`-i`).
 
 ### Navigation & Files
 
@@ -478,21 +474,13 @@ To add any of these, copy the pattern from an existing language block in `precmd
 
 ---
 
-## Dotfiles repo structure (recommended)
+## Installer
 
-```
-~/dotfiles/
-  .zshrc
-  aliasrc
-  README.md
-  install.sh
-```
+`bash install.sh` does the following in order:
 
-`install.sh` (included in this repo) does the following in order:
-
-1. Checks that `.zshrc` and `aliasrc` are next to the script
-2. **Backs up** any existing `~/.zshrc` or `~/aliasrc` before overwriting (timestamped `.backup` file)
-3. Symlinks `.zshrc` and `aliasrc` into `$HOME`
+1. Checks that `.zshrc` and `.aliasrc` are next to the script
+2. **Backs up** any existing `~/.zshrc` or `~/.aliasrc` before overwriting (timestamped `.backup` file)
+3. Symlinks `.zshrc` and `.aliasrc` into `$HOME`, and removes the `~/aliasrc` link left by older versions
 4. On macOS, checks for **Homebrew** and offers to install it. If you decline, the steps that need it are skipped
 5. Checks if **Zsh** is installed — installs it if not
 6. Offers to set Zsh as your **default shell** if it isn't already
@@ -500,10 +488,6 @@ To add any of these, copy the pattern from an existing language block in `precmd
 8. Checks if **autojump** is installed — offers to install it if not
 9. Checks if **fzf** is installed — offers to install it if not. On Linux/WSL without Homebrew, warns that the apt version is old (<0.48) and the legacy `key-bindings.zsh` fallback will be used for Ctrl+R / Ctrl+Space
 10. Reports which **optional dev tools** are missing (git, docker, node, python3, terraform, go, rust, ruby, php, java, **fzf**) with the right install command for your OS
-
-```bash
-bash install.sh
-```
 
 ---
 

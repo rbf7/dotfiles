@@ -19,39 +19,57 @@ run_installer() {
     bash "$REPO_ROOT/install.sh"
 }
 
-@test 'install.sh links .zshrc and aliasrc into HOME' {
+@test 'install.sh links .zshrc and .aliasrc into HOME' {
   run_installer
 
   [ "$status" -eq 0 ]
   [ -L "$TEST_HOME/.zshrc" ]
-  [ -L "$TEST_HOME/aliasrc" ]
+  [ -L "$TEST_HOME/.aliasrc" ]
 
   [ "$(readlink "$TEST_HOME/.zshrc")" = "$REPO_ROOT/.zshrc" ]
-  [ "$(readlink "$TEST_HOME/aliasrc")" = "$REPO_ROOT/aliasrc" ]
+  [ "$(readlink "$TEST_HOME/.aliasrc")" = "$REPO_ROOT/.aliasrc" ]
 }
 
 @test 'install.sh backs up existing regular files before linking' {
   echo 'old zshrc' >"$TEST_HOME/.zshrc"
-  echo 'old alias' >"$TEST_HOME/aliasrc"
+  echo 'old alias' >"$TEST_HOME/.aliasrc"
 
   run_installer
 
   [ "$status" -eq 0 ]
   compgen -G "$TEST_HOME/.zshrc.backup.*" >/dev/null
-  compgen -G "$TEST_HOME/aliasrc.backup.*" >/dev/null
+  compgen -G "$TEST_HOME/.aliasrc.backup.*" >/dev/null
   [ -L "$TEST_HOME/.zshrc" ]
-  [ -L "$TEST_HOME/aliasrc" ]
+  [ -L "$TEST_HOME/.aliasrc" ]
 }
 
 @test 'install.sh does not back up existing symlinks' {
   ln -s "$REPO_ROOT/.zshrc" "$TEST_HOME/.zshrc"
-  ln -s "$REPO_ROOT/aliasrc" "$TEST_HOME/aliasrc"
+  ln -s "$REPO_ROOT/.aliasrc" "$TEST_HOME/.aliasrc"
 
   run_installer
 
   [ "$status" -eq 0 ]
   ! compgen -G "$TEST_HOME/.zshrc.backup.*" >/dev/null
-  ! compgen -G "$TEST_HOME/aliasrc.backup.*" >/dev/null
+  ! compgen -G "$TEST_HOME/.aliasrc.backup.*" >/dev/null
+}
+
+@test 'install.sh removes the old ~/aliasrc link' {
+  ln -s "$REPO_ROOT/aliasrc" "$TEST_HOME/aliasrc"
+
+  run_installer
+
+  [ "$status" -eq 0 ]
+  [ ! -L "$TEST_HOME/aliasrc" ]
+}
+
+@test 'install.sh leaves an aliasrc file it did not create' {
+  echo 'mine' >"$TEST_HOME/aliasrc"
+
+  run_installer
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$TEST_HOME/aliasrc")" = "mine" ]
 }
 
 @test 'install.sh ignores whitespace-only packages.zsh entries' {

@@ -26,9 +26,9 @@ error()   { echo -e "${C_RED}[ERROR]${C_RESET} $*"; }
 # -----------------------------------------------------------------------------
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ ! -f "$DOTFILES_DIR/.zshrc" || ! -f "$DOTFILES_DIR/aliasrc" ]]; then
+if [[ ! -f "$DOTFILES_DIR/.zshrc" || ! -f "$DOTFILES_DIR/.aliasrc" ]]; then
   error "Run this script from the root of your dotfiles repo."
-  error "Expected to find: .zshrc and aliasrc in: $DOTFILES_DIR"
+  error "Expected to find: .zshrc and .aliasrc in: $DOTFILES_DIR"
   exit 1
 fi
 
@@ -66,7 +66,8 @@ info "Detected OS: $OS"
 backup_if_needed() {
   local target="$1"
   if [[ -f "$target" && ! -L "$target" ]]; then
-    local backup="${target}.backup.$(date +%Y%m%d_%H%M%S)"
+    local backup
+    backup="${target}.backup.$(date +%Y%m%d_%H%M%S)"
     warn "Existing file found: $target"
     warn "Backing up to:       $backup"
     mv "$target" "$backup"
@@ -99,7 +100,13 @@ echo ""
 info "Linking dotfiles..."
 
 link_file "$DOTFILES_DIR/.zshrc"  "$HOME/.zshrc"
-link_file "$DOTFILES_DIR/aliasrc" "$HOME/aliasrc"
+link_file "$DOTFILES_DIR/.aliasrc" "$HOME/.aliasrc"
+
+# The alias file used to be called 'aliasrc'. Remove its old link, only if it is ours.
+if [[ -L "$HOME/aliasrc" && "$(readlink "$HOME/aliasrc")" == "$DOTFILES_DIR/aliasrc" ]]; then
+  rm "$HOME/aliasrc"
+  info "Removed the old link: $HOME/aliasrc"
+fi
 
 
 # -----------------------------------------------------------------------------

@@ -66,10 +66,10 @@ If the step is… → hand off:
 
 ## Code rules
 
-Shell (`.zshrc`, `aliasrc`, `install.sh`):
+Shell (`.zshrc`, `.aliasrc`, `install.sh`):
 
 - Must work on macOS, Debian/Ubuntu and WSL; mind GNU and BSD differences.
-- Aliases go in `aliasrc`, never in `.zshrc`. Anything naming a host, user, IP address or
+- Aliases go in `.aliasrc`, never in `.zshrc`. Anything naming a host, user, IP address or
   private path goes in `~/.aliasrc.local`, never in this repository.
 - Check `command -v` before using an optional tool. A missing tool must never stop the shell
   from loading.
@@ -113,7 +113,8 @@ only as examples. This public repository holds no secrets: never add one.
   2026-11-05): `claude/<what-it-does>` in short kebab-case for agent work, e.g.
   `claude/fix-login-redirect`, `claude/record-dns-change`. No internal codes or ticket IDs a
   person can't read (not `claude/record-b9`), never the random name a session starts with, and
-  never reuse a merged branch.
+  never reuse a merged branch. **Exception: this repository drops the `claude/` prefix** (see
+  "Change discipline").
 - **Workflows** (2026-11-06): GitHub-hosted runners only (never `runs-on: self-hosted`); every
   workflow has a `paths` filter that excludes `**/*.md`, `timeout-minutes` on every job and
   `concurrency`.

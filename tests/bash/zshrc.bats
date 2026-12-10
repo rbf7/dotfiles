@@ -77,7 +77,7 @@ ZPLUG
 
 @test '.zshrc still loads aliases when zplug is missing' {
   rm -rf "$TEST_HOME/.zplug"
-  ln -s "$REPO_ROOT/aliasrc" "$TEST_HOME/aliasrc"
+  ln -s "$REPO_ROOT/.aliasrc" "$TEST_HOME/.aliasrc"
 
   run env HOME="$TEST_HOME" PATH="/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; alias rm"
 
@@ -86,20 +86,29 @@ ZPLUG
 }
 
 
+@test '.zshrc loads .aliasrc from the repo when ~/.aliasrc is not linked yet' {
+  ln -s "$REPO_ROOT/.zshrc" "$TEST_HOME/.zshrc"
+
+  run env HOME="$TEST_HOME" PATH="/usr/bin:/bin" zsh -ic "source '$TEST_HOME/.zshrc' >/dev/null 2>&1; alias gs"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"git status"* ]]
+}
+
 @test 'shell files have no syntax errors' {
   zsh -n "$REPO_ROOT/.zshrc"
-  zsh -n "$REPO_ROOT/aliasrc"
+  zsh -n "$REPO_ROOT/.aliasrc"
   bash -n "$REPO_ROOT/install.sh"
 }
 
-@test '.zshrc leaves all aliases to aliasrc' {
+@test '.zshrc leaves all aliases to .aliasrc' {
   run grep -cE '^[[:space:]]*alias ' "$REPO_ROOT/.zshrc"
 
   [ "$output" = "0" ]
 }
 
 @test '.zshrc lets ~/.aliasrc.local override a shared alias' {
-  ln -s "$REPO_ROOT/aliasrc" "$TEST_HOME/aliasrc"
+  ln -s "$REPO_ROOT/.aliasrc" "$TEST_HOME/.aliasrc"
   echo "alias gs='echo from-local'" >"$TEST_HOME/.aliasrc.local"
 
   run env HOME="$TEST_HOME" PATH="/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; alias gs"

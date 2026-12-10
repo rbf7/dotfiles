@@ -1,6 +1,6 @@
 ############################################
-# aliasrc — shared aliases & functions
-# Sourced by ~/.zshrc (and optionally ~/.bashrc)
+# .aliasrc — shared aliases & functions
+# Sourced by ~/.zshrc. Zsh only: some lines do not work in Bash.
 # Targets: Debian/Ubuntu, WSL (Debian), macOS
 ############################################
 
@@ -146,7 +146,7 @@ alias mv='mv -i'
 
 alias vi='vim'
 alias zshrc='${=EDITOR} ~/.zshrc'
-alias aliasrc='${=EDITOR} ~/aliasrc'
+alias aliasrc='${=EDITOR} ~/.aliasrc'
 
 
 ############################################

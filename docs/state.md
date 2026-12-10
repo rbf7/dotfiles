@@ -6,8 +6,11 @@
 
 - Portable Zsh dotfiles (WSL, Debian/Ubuntu, macOS), a PowerShell profile and an oh-my-posh
   theme, installed by `install.sh` (`README.md`, `README_PowerShell.md`).
-- Every shared alias lives in `aliasrc`; `.zshrc` holds shell setup only. Machine-specific ones
+- Every shared alias lives in `.aliasrc`; `.zshrc` holds shell setup only. Machine-specific ones
   go in `~/.aliasrc.local` (untracked), loaded last. Code rules are in `AGENTS.md`.
+- `aliasrc` was renamed to `.aliasrc` (2026-12-10, after an independent standards review).
+  Machines installed earlier still load it through a fallback in `.zshrc`; running
+  `install.sh` there makes the new link and removes the old one. CI now runs ShellCheck.
 - PR #5 merged 2026-12-10 with all tests passing on Linux, macOS and Windows. The profile also
   passed the owner's test on Windows; Claude Code cannot be installed on that machine, so `cld`
   was not tried there.
