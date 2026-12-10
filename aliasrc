@@ -157,7 +157,7 @@ alias sortnr='sort -n -r'
 alias unexport='unset'
 alias help='man'
 alias reload='source ~/.zshrc'
-alias myip='curl -s ifconfig.me && echo'
+alias myip='curl -s https://ifconfig.me && echo'
 alias path='echo $PATH | tr ":" "\n"'
 alias cls='clear'
 alias now='date +"%Y-%m-%d %H:%M:%S"'
@@ -177,8 +177,22 @@ fi
 ############################################
 
 # Full push workflow: gp "commit message"
+# Lists the changes and asks first, so a stray .env is not pushed unnoticed.
 # Stops at the first step that fails.
 gitpush() {
+    local changes reply
+    changes=$(git status --short --untracked-files=all) || return 1
+    if [ -z "$changes" ]; then
+        echo "Nothing to commit."
+        return 1
+    fi
+    printf '%s\n' "$changes"
+    printf 'Commit and push all of these? [y/N] '
+    read -r reply
+    case "$reply" in
+        [Yy]*) ;;
+        *) echo "Cancelled. Nothing was changed."; return 1 ;;
+    esac
     git add . &&
     git commit -m "$*" &&
     git pull --rebase &&

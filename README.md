@@ -267,7 +267,7 @@ All aliases are defined in `aliasrc`. Note that `rm`, `cp` and `mv` ask before o
 
 | Alias | Command |
 |-------|---------|
-| `gp "msg"` | `git add . && commit && pull --rebase && push` |
+| `gp "msg"` | Lists your changes and asks, then add, commit, `pull --rebase`, push |
 | `gu` | Refresh SSH agent for GitHub |
 | `gs` | `git status` |
 | `gl` | Pretty log graph (last 15) |
@@ -423,7 +423,7 @@ Run `copilot` once to sign in. It works on the Copilot Free plan, within its usa
 | `ghce "query"` | **Explain** a command or error |
 | `ghcg "query"` | Suggest a **git** command |
 | `codex` | Start OpenAI Codex in the current directory |
-| `codexr` | Resume Codex tasks with write access and **no approval prompts** |
+| `codexr` | Resume Codex tasks; it asks before changing anything |
 
 ### Examples
 
@@ -474,7 +474,7 @@ To add any of these, copy the pattern from an existing language block in `precmd
 
 ## History
 
-200,000 entries, shared across all shell sessions, with duplicate suppression and immediate write — you never lose a command.
+200,000 entries, shared across all shell sessions, with duplicate suppression and immediate write — you never lose a command. Start a command with a space to keep it out of history, for example one containing a password or token.
 
 ---
 

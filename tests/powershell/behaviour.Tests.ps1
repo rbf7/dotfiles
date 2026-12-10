@@ -25,8 +25,18 @@ Describe 'Profile behaviour' {
     }
 
     It 'gitpush stops when the commit fails' {
-        $stub = "function git { `$args[0]; `$global:LASTEXITCODE = [int](`$args[0] -eq 'commit') }"
-        Invoke-WithProfile "$stub; (gitpush 'msg') -join [char]44" | Should -Be 'add,commit'
+        $stubs = "function Read-Host { 'y' }; function git { if (`$args[0] -eq 'status') { ' M file' } else { `$args[0] }; `$global:LASTEXITCODE = [int](`$args[0] -eq 'commit') }"
+
+        Invoke-WithProfile "$stubs; (gitpush 'msg') -join [char]44" | Should -Match 'add,commit$'
+    }
+
+    It 'gitpush does nothing unless you answer yes' {
+        $stubs = "function Read-Host { 'n' }; function git { if (`$args[0] -eq 'status') { ' M file' } else { `$args[0] }; `$global:LASTEXITCODE = 0 }"
+
+        $result = Invoke-WithProfile "$stubs; gitpush 'msg'"
+
+        $result | Should -Match 'Cancelled'
+        $result | Should -Not -Match '\badd\b'
     }
 
     It 'la lists hidden and visible files' {

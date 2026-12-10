@@ -26,8 +26,7 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     $ompThemeCandidates = @(
         (Join-Path $profile_Home 'tokyo-dev.omp.json'),
         (Join-Path $PSScriptRoot 'themes\powershell\tokyo-dev.omp.json'),
-        (Join-Path $HOME 'dotfiles\themes\powershell\tokyo-dev.omp.json'),
-        '\\wsl.localhost\Debian\root\dotfiles\themes\powershell\tokyo-dev.omp.json'
+        (Join-Path $HOME 'dotfiles\themes\powershell\tokyo-dev.omp.json')
     )
     $OmpTheme = $ompThemeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     # POSH_THEMES_PATH is not always set, and Join-Path fails on an empty path.
@@ -235,6 +234,15 @@ function ftext { Get-ChildItem -Recurse | Select-String @args }
 # --- Git ---
 function gitpush {
     param([Parameter(Mandatory)][string]$Message)
+    # List the changes and ask first, so a stray .env is not pushed unnoticed
+    $changes = git status --short --untracked-files=all
+    if ($LASTEXITCODE -ne 0) { return }
+    if (-not $changes) { Write-Host "Nothing to commit."; return }
+    $changes | Write-Host
+    if ((Read-Host "Commit and push all of these? [y/N]") -notmatch '^[Yy]') {
+        Write-Host "Cancelled. Nothing was changed."
+        return
+    }
     # Stop at the first step that fails
     git add .
     if ($LASTEXITCODE -ne 0) { return }
@@ -349,7 +357,7 @@ function dklogs { docker logs -f @args }
 
 # --- Utilities ---
 function ports  { netstat -ano | Select-String "LISTENING" }
-function myip   { (Invoke-RestMethod ifconfig.me/ip).Trim() }
+function myip   { (Invoke-RestMethod https://ifconfig.me/ip).Trim() }
 function path   { $env:PATH -split ";" }
 function now    { Get-Date -Format "yyyy-MM-dd HH:mm:ss" }
 function cls    { Clear-Host }
@@ -434,7 +442,7 @@ if ((Get-Command gh -ErrorAction SilentlyContinue) -and -not (Get-Command __gh_c
 # Install: npm install -g @openai/codex
 # Usage:
 #   codex
-#   codexr   — resume all tasks (workspace-write, no approval prompts)
+#   codexr   — resume tasks; Codex asks before it changes anything
 if (Get-Command codex -ErrorAction SilentlyContinue) {
     # Enable tab completion — codex uses 'powershell' not 'pwsh' as the shell name.
     # Guard against empty output to avoid 'Cannot bind argument' errors.
@@ -444,7 +452,7 @@ if (Get-Command codex -ErrorAction SilentlyContinue) {
     } catch {}
 
     function codexr {
-        codex -C . -s workspace-write -a never resume --all @args
+        codex -C . -s read-only -a on-request resume --all @args
     }
 } else {
     function codex {

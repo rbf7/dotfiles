@@ -39,21 +39,32 @@ setup() {
   make_stub_cmd "$bin" git 'echo "git $1"; [[ "$1" != "commit" ]]'
 
   # Run outside the repo, so a real git could never commit or push anything.
-  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'"
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'" <<<"y"
 
   [ "$status" -ne 0 ]
+  [[ "$output" == *"git commit"* ]]
   [ "$(printf '%s\n' "$output" | grep -c '^git push')" -eq 0 ]
 }
 
-
-@test 'aliasrc gitpush runs add, commit, pull and push in order' {
+@test 'aliasrc gitpush runs add, commit, pull and push after a yes' {
   local bin="${BATS_TEST_TMPDIR}/bin"
-  make_stub_cmd "$bin" git 'echo "git $1"'
+  make_stub_cmd "$bin" git "echo \"\$1\" >>'$BATS_TEST_TMPDIR/git.log'; if [[ \"\$1\" == status ]]; then echo ' M file.txt'; fi"
 
-  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'"
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'" <<<"y"
 
   [ "$status" -eq 0 ]
-  [ "$output" = $'git add\ngit commit\ngit pull\ngit push' ]
+  [ "$(tr '\n' ' ' <"$BATS_TEST_TMPDIR/git.log")" = "status add commit pull push " ]
+}
+
+@test 'aliasrc gitpush lists the changes and does nothing without a yes' {
+  local bin="${BATS_TEST_TMPDIR}/bin"
+  make_stub_cmd "$bin" git "echo \"\$1\" >>'$BATS_TEST_TMPDIR/git.log'; if [[ \"\$1\" == status ]]; then echo ' M file.txt'; fi"
+
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'" <<<"n"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"file.txt"* ]]
+  [ "$(tr '\n' ' ' <"$BATS_TEST_TMPDIR/git.log")" = "status " ]
 }
 
 @test 'aliasrc ex() extracts a tar.gz' {

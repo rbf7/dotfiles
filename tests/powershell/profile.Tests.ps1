@@ -43,7 +43,7 @@ Describe 'Microsoft.PowerShell_profile.ps1' {
 
     It 'defines codexr function with correct resume flags' {
         $script:profileContent | Should -Match 'function codexr'
-        $script:profileContent | Should -Match 'codex -C \. -s workspace-write -a never resume --all'
+        $script:profileContent | Should -Match 'codex -C \. -s read-only -a on-request resume --all'
     }
 
     It 'includes codex in devinfo tools list' {

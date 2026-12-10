@@ -130,3 +130,19 @@ ZPLUG
   [ "$status" -eq 1 ]
   [[ "$output" == *"Copilot CLI not found"* ]]
 }
+
+@test '.zshrc keeps commands that start with a space out of history' {
+  run env HOME="$TEST_HOME" PATH="/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; [[ -o histignorespace ]] && echo ignored"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ignored"* ]]
+}
+
+@test '.zshrc codexr makes Codex ask before changing anything' {
+  make_stub_cmd "$TEST_BIN" codex 'printf "%s " "$@"'
+
+  run env HOME="$TEST_HOME" PATH="$TEST_BIN:/usr/bin:/bin" zsh -ic "source '$REPO_ROOT/.zshrc' >/dev/null 2>&1; codexr"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"-s read-only -a on-request resume --all"* ]]
+}

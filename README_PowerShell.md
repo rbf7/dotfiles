@@ -128,7 +128,7 @@ The profile removes the built-in `gl`, `gcm` and `gcb` aliases (`Get-Location`, 
 
 | Alias | Command |
 |-------|---------|
-| `gpush "msg"` | `git add . && commit && pull --rebase && push` |
+| `gpush "msg"` | Lists your changes and asks, then add, commit, `pull --rebase`, push |
 | `gup` | Add your SSH key to the agent and test GitHub access |
 | `gs` | `git status` |
 | `gl` | Pretty log graph (last 15) |
@@ -268,7 +268,7 @@ npm install -g @openai/codex
 | `ghce "query"` | **Explain** a command or error message |
 | `ghcg "query"` | Suggest a **git** command for your query |
 | `codex` | Start OpenAI Codex in the current directory |
-| `codexr` | Resume Codex tasks with write access and **no approval prompts** |
+| `codexr` | Resume Codex tasks; it asks before changing anything |
 
 ### Examples
 

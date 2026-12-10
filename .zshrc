@@ -208,6 +208,7 @@ setopt SHARE_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_REDUCE_BLANKS
+setopt HIST_IGNORE_SPACE   # start a command with a space to keep it out of history
 
 
 ############################################
@@ -544,8 +545,8 @@ if command -v codex >/dev/null 2>&1; then
   # Enable tab completion if available
   eval "$(codex completion zsh 2>/dev/null)" 2>/dev/null || true
 
-  # Resume all tasks: workspace-write access, no approval prompts
-  function codexr() { codex -C . -s workspace-write -a never resume --all "$@"; }
+  # Resume tasks; Codex asks before it changes anything
+  function codexr() { codex -C . -s read-only -a on-request resume --all "$@"; }
 else
   function codex() {
     echo "Codex CLI not found."
