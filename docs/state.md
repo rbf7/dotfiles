@@ -19,7 +19,9 @@
   `powershell-tests.yml` (Windows, Pester 5) for the profile, `themes/` and
   `tests/powershell/`. A new file that tests depend on must be added to the `paths` list.
 - The Oh My Posh theme uses config version 4 and shows command time, AWS, Azure and memory on
-  the right (2026-12-10). Not yet tried on Windows; the owner decides whether memory stays.
+  the right (2026-12-10). The owner tried it on Windows and is happy with it. The AWS part shows
+  the profile in `AWS_PROFILE`; `aws sso login --profile` alone does not set it. An
+  `awslogin <profile>` shortcut that does both was offered, not decided.
 - The vendored `.agents/skills/` were removed; their useful rules moved to `AGENTS.md`.
 - Secret scanning and push protection are on (2026-12-10).
 - One ruleset, `protect main`; admins can bypass it only through a pull request. The owner had the unused tag ruleset `disable-main` deleted

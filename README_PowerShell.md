@@ -87,7 +87,7 @@ The Oh My Posh `tokyo-dev` theme shows:
 | Left | Git branch, `*` for uncommitted changes, `↑` / `↓` for commits to push or pull | In a Git repository |
 | Left | Python version | In a Python project |
 | Right | `took 12.4s` | The last command ran for 2 seconds or more |
-| Right | AWS profile and region (`aws:`) | AWS is set up |
+| Right | AWS profile and region (`aws:`) | `$env:AWS_PROFILE` is set, or your default profile has a region. `aws sso login --profile x` alone does not set it |
 | Right | Azure subscription (`az:`) | Signed in to Azure |
 | Right | Memory in use, `ok` or the error code, time | Always |
 
