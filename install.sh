@@ -103,14 +103,46 @@ link_file "$DOTFILES_DIR/aliasrc" "$HOME/aliasrc"
 
 
 # -----------------------------------------------------------------------------
-# 2. Ensure Zsh is installed
+# 2. macOS — Homebrew (checked first: later steps install with it)
+# -----------------------------------------------------------------------------
+if [[ "$OS" == "mac" ]]; then
+  echo ""
+  info "Checking Homebrew (macOS)..."
+  if command -v brew >/dev/null 2>&1; then
+    success "Homebrew found: $(brew --version | head -1)"
+  else
+    warn "Homebrew not found."
+    printf "  Install Homebrew now? [y/N] "; read -r _reply
+    if [[ "$_reply" =~ ^[Yy]$ ]]; then
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      # The Homebrew installer does not change this script's PATH.
+      for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [[ -x "$_brew" ]]; then eval "$("$_brew" shellenv)"; break; fi
+      done
+      success "Homebrew installed."
+    else
+      warn "Skipping Homebrew. Anything that needs it will be skipped too."
+    fi
+  fi
+fi
+
+# True on a Mac that has no Homebrew to install packages with.
+brew_missing() {
+  [[ "$OS" == "mac" ]] && ! command -v brew >/dev/null 2>&1
+}
+
+
+# -----------------------------------------------------------------------------
+# 3. Ensure Zsh is installed
 # -----------------------------------------------------------------------------
 echo ""
 info "Checking Zsh..."
 
 if ! command -v zsh >/dev/null 2>&1; then
   warn "Zsh is not installed."
-  if [[ "$OS" == "mac" ]]; then
+  if brew_missing; then
+    warn "Homebrew is needed to install it — skipping."
+  elif [[ "$OS" == "mac" ]]; then
     info "Installing via Homebrew..."
     brew install zsh
   elif [[ "$OS" == "linux" || "$OS" == "wsl" ]]; then
@@ -122,7 +154,7 @@ else
 fi
 
 # Offer to set Zsh as default shell if it isn't already
-if [[ "$SHELL" != "$(command -v zsh)" ]]; then
+if command -v zsh >/dev/null 2>&1 && [[ "$SHELL" != "$(command -v zsh)" ]]; then
   warn "Zsh is not your default shell (current: $SHELL)"
   printf "  Set Zsh as default shell now? [y/N] "; read -r _reply
   if [[ "$_reply" =~ ^[Yy]$ ]]; then
@@ -133,7 +165,7 @@ fi
 
 
 # -----------------------------------------------------------------------------
-# 3. Install zplug
+# 4. Install zplug
 # -----------------------------------------------------------------------------
 echo ""
 info "Checking zplug..."
@@ -190,13 +222,15 @@ fi
 
 
 # -----------------------------------------------------------------------------
-# 4. Install autojump
+# 5. Install autojump
 # -----------------------------------------------------------------------------
 echo ""
 info "Checking autojump..."
 
 if command -v autojump >/dev/null 2>&1; then
   success "autojump already installed."
+elif brew_missing; then
+  warn "autojump not found, and Homebrew is needed to install it — skipping."
 else
   warn "autojump not found."
   printf "  Install autojump now? [y/N] "; read -r _reply
@@ -214,13 +248,15 @@ fi
 
 
 # -----------------------------------------------------------------------------
-# 5. Install fzf (required for Ctrl+R / Ctrl+T / Alt+C / Ctrl+Space)
+# 6. Install fzf (required for Ctrl+R / Ctrl+T / Alt+C / Ctrl+Space)
 # -----------------------------------------------------------------------------
 echo ""
 info "Checking fzf..."
 
 if command -v fzf >/dev/null 2>&1; then
   success "fzf already installed: $(fzf --version)"
+elif brew_missing; then
+  warn "fzf not found, and Homebrew is needed to install it — skipping."
 else
   warn "fzf not found."
   printf "  Install fzf now? [y/N] "; read -r _reply
@@ -246,7 +282,7 @@ fi
 
 
 # -----------------------------------------------------------------------------
-# 6. Check optional dev tools — report what's missing, don't force install
+# 7. Check optional dev tools — report what's missing, don't force install
 # -----------------------------------------------------------------------------
 echo ""
 info "Checking optional developer tools..."
@@ -274,25 +310,6 @@ if [[ ${#_missing[@]} -gt 0 ]]; then
     echo "    sudo apt install -y ${_missing[*]}"
     info "Note: some tools (terraform, rust, node) are better installed via"
     info "their official installers rather than apt."
-  fi
-fi
-
-
-# -----------------------------------------------------------------------------
-# 7. macOS extras — Homebrew check
-# -----------------------------------------------------------------------------
-if [[ "$OS" == "mac" ]]; then
-  echo ""
-  info "Checking Homebrew (macOS)..."
-  if command -v brew >/dev/null 2>&1; then
-    success "Homebrew found: $(brew --version | head -1)"
-  else
-    warn "Homebrew not found."
-    printf "  Install Homebrew now? [y/N] "; read -r _reply
-    if [[ "$_reply" =~ ^[Yy]$ ]]; then
-      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-      success "Homebrew installed."
-    fi
   fi
 fi
 

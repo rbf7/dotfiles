@@ -33,3 +33,52 @@ setup() {
   [[ "$output" == *"cp='cp -i'"* ]]
   [[ "$output" == *"mv='mv -i'"* ]]
 }
+
+@test 'aliasrc gitpush stops when the commit fails' {
+  local bin="${BATS_TEST_TMPDIR}/bin"
+  make_stub_cmd "$bin" git 'echo "git $1"; [[ "$1" != "commit" ]]'
+
+  # Run outside the repo, so a real git could never commit or push anything.
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'"
+
+  [ "$status" -ne 0 ]
+  [ "$(printf '%s\n' "$output" | grep -c '^git push')" -eq 0 ]
+}
+
+
+@test 'aliasrc gitpush runs add, commit, pull and push in order' {
+  local bin="${BATS_TEST_TMPDIR}/bin"
+  make_stub_cmd "$bin" git 'echo "git $1"'
+
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; PATH='$bin':\$PATH; gitpush 'msg'"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = $'git add\ngit commit\ngit pull\ngit push' ]
+}
+
+@test 'aliasrc ex() extracts a tar.gz' {
+  echo 'payload' >"$BATS_TEST_TMPDIR/inside.txt"
+  tar -C "$BATS_TEST_TMPDIR" -czf "$BATS_TEST_TMPDIR/a.tar.gz" inside.txt
+  command rm "$BATS_TEST_TMPDIR/inside.txt"
+
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "cd '$BATS_TEST_TMPDIR'; source '$REPO_ROOT/aliasrc'; ex a.tar.gz"
+
+  [ "$status" -eq 0 ]
+  [ -f "$BATS_TEST_TMPDIR/inside.txt" ]
+}
+
+@test 'aliasrc loads ~/.aliasrc.local when it exists' {
+  echo "alias onlyhere='echo local'" >"$BATS_TEST_TMPDIR/.aliasrc.local"
+
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "source '$REPO_ROOT/aliasrc'; alias onlyhere"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"echo local"* ]]
+}
+
+@test 'aliasrc defines the editor shortcuts' {
+  run env HOME="$BATS_TEST_TMPDIR" zsh -c "source '$REPO_ROOT/aliasrc'; alias vsc vscd vsca && whence -w idea-here charm-here"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"charm-here: function"* ]]
+}

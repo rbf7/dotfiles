@@ -243,11 +243,14 @@ _install_zplug_msg() {
     echo ""
 }
 
+# Without zplug, carry on: only the plugins are skipped. The prompt,
+# history and aliases below must still load.
+_has_zplug=false
 if _check_zplug; then
     source "$ZPLUG_INIT_PATH"
+    _has_zplug=true
 else
     _install_zplug_msg
-    return 1
 fi
 
 
@@ -255,38 +258,42 @@ fi
 # 5. PLUGIN DEFINITIONS (via zplug)
 ############################################
 
-# zsh-users plugins — explicit from:github required; without it zplug
-# can fail to resolve the source on macOS Homebrew installs
-zplug "zsh-users/zsh-autosuggestions",          from:github
-zplug "zsh-users/zsh-history-substring-search", from:github
-zplug "zsh-users/zsh-syntax-highlighting",      from:github
-zplug "zsh-users/zsh-completions",              from:github
+if $_has_zplug; then
+    # zsh-users plugins — explicit from:github required; without it zplug
+    # can fail to resolve the source on macOS Homebrew installs
+    zplug "zsh-users/zsh-autosuggestions",          from:github
+    zplug "zsh-users/zsh-history-substring-search", from:github
+    zplug "zsh-users/zsh-syntax-highlighting",      from:github
+    zplug "zsh-users/zsh-completions",              from:github
 
-# Oh My Zsh plugins
-zplug "plugins/command-not-found", from:oh-my-zsh
-zplug "plugins/docker",            from:oh-my-zsh
-zplug "plugins/aws",               from:oh-my-zsh
-zplug "plugins/tmux",              from:oh-my-zsh
-zplug "plugins/git",               from:oh-my-zsh
-zplug "plugins/npm",               from:oh-my-zsh
-zplug "plugins/node",              from:oh-my-zsh
-zplug "plugins/python",            from:oh-my-zsh
-zplug "plugins/terraform",         from:oh-my-zsh   # tf tab completions
-zplug "plugins/gradle",            from:oh-my-zsh
-zplug "plugins/mvn",               from:oh-my-zsh
+    # Oh My Zsh plugins
+    zplug "plugins/command-not-found", from:oh-my-zsh
+    zplug "plugins/docker",            from:oh-my-zsh
+    zplug "plugins/aws",               from:oh-my-zsh
+    zplug "plugins/tmux",              from:oh-my-zsh
+    zplug "plugins/git",               from:oh-my-zsh
+    zplug "plugins/npm",               from:oh-my-zsh
+    zplug "plugins/node",              from:oh-my-zsh
+    zplug "plugins/python",            from:oh-my-zsh
+    zplug "plugins/terraform",         from:oh-my-zsh   # tf tab completions
+    zplug "plugins/gradle",            from:oh-my-zsh
+    zplug "plugins/mvn",               from:oh-my-zsh
+fi
 
 
 ############################################
 # 6. PLUGIN INSTALLATION & LOADING
 ############################################
 
-if ! zplug check --verbose; then
-    echo ""
-    echo "Installing missing zplug plugins..."
-    zplug install
-fi
+if $_has_zplug; then
+    if ! zplug check --verbose; then
+        echo ""
+        echo "Installing missing zplug plugins..."
+        zplug install
+    fi
 
-zplug load
+    zplug load
+fi
 
 
 ############################################
@@ -400,7 +407,7 @@ fi
 
 # ── zsh-history-substring-search ──────────────────────────────
 # Ctrl+P / Ctrl+N and arrow keys filter history by what is already typed
-if zplug check "zsh-users/zsh-history-substring-search"; then
+if $_has_zplug && zplug check "zsh-users/zsh-history-substring-search"; then
     bindkey -M emacs '^P'    history-substring-search-up
     bindkey -M emacs '^N'    history-substring-search-down
     bindkey -M emacs '\e[A'  history-substring-search-up
@@ -409,7 +416,7 @@ fi
 
 # ── zsh-autosuggestions ────────────────────────────────────────
 # Ctrl+F accepts the inline ghost suggestion
-if zplug check "zsh-users/zsh-autosuggestions"; then
+if $_has_zplug && zplug check "zsh-users/zsh-autosuggestions"; then
     bindkey '^F' autosuggest-accept
 fi
 
@@ -480,109 +487,15 @@ _check_packages() {
 # 12. ALIASES & CUSTOM RESOURCES
 ############################################
 
-# Load shared aliasrc if it exists
+# Every alias lives in aliasrc (machine-specific ones in ~/.aliasrc.local).
+# Add them there, not here.
 if [ -f "$HOME/aliasrc" ]; then
     source "$HOME/aliasrc"
 fi
 
 
 ############################################
-# 13. DEVELOPER ALIASES & SHORTCUTS
-############################################
-
-# --- Python ---
-alias py='python3'
-alias pip='pip3'
-alias venv='python3 -m venv .venv && source .venv/bin/activate'
-alias activate='source .venv/bin/activate'
-alias pyver='python3 --version'
-
-# --- Node / React ---
-alias nodever='node --version && npm --version'
-alias nr='npm run'
-alias nrd='npm run dev'
-alias nrb='npm run build'
-alias nrt='npm run test'
-alias nri='npm install'
-
-# --- Terraform ---
-alias tf='terraform'
-alias tfi='terraform init'
-alias tfp='terraform plan'
-alias tfa='terraform apply'
-alias tfd='terraform destroy'
-alias tfver='terraform version'
-alias tfw='terraform workspace list'
-
-# --- Java ---
-alias javaver='java -version'
-alias mvnw='./mvnw'
-alias gradlew='./gradlew'
-
-# --- Docker ---
-alias dk='docker'
-alias dkc='docker compose'
-alias dkcu='docker compose up -d'
-alias dkcd='docker compose down'
-alias dkps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
-alias dkclean='docker system prune'
-
-# --- Git extras (on top of aliasrc gitpush/gitupdate) ---
-alias gs='git status'
-alias gl='git log --oneline --graph --decorate -15'
-alias gco='git checkout'
-alias gcb='git checkout -b'
-alias gaa='git add -A'
-alias gcm='git commit -m'
-alias gd='git diff'
-alias gds='git diff --staged'
-alias grb='git rebase'
-
-# --- Go ---
-alias gorun='go run .'
-alias gobuild='go build ./...'
-alias gotest='go test ./...'
-alias gotidy='go mod tidy'
-alias gover='go version'
-
-# --- Rust ---
-alias cb='cargo build'
-alias cr='cargo run'
-alias ct='cargo test'
-alias ccheck='cargo check'
-alias cfmt='cargo fmt'
-alias rustver='rustc --version'
-
-# --- Ruby ---
-alias rubyver='ruby --version'
-alias be='bundle exec'
-alias bi='bundle install'
-alias ber='bundle exec rails'
-alias rs='bundle exec rails server'
-alias rc='bundle exec rails console'
-
-# --- PHP ---
-alias phpver='php --version'
-alias cpa='composer install'
-alias cpu='composer update'
-alias cpd='composer dump-autoload'
-
-# --- Utilities ---
-# lsof is not installed by default on Debian/WSL — fall back to ss (iproute2)
-if command -v lsof >/dev/null 2>&1; then
-    alias ports='lsof -i -P -n | grep LISTEN'
-else
-    alias ports='ss -tlnp'
-fi
-alias path='echo $PATH | tr ":" "\n"'
-alias reload='source ~/.zshrc'
-alias zshrc='${=EDITOR} ~/.zshrc'
-alias aliasrc='${=EDITOR} ~/aliasrc'
-alias myip='curl -s ifconfig.me && echo'
-
-
-############################################
-# 15. IDE TERMINAL INTEGRATION
+# 13. IDE TERMINAL INTEGRATION
 ############################################
 
 # --- VS Code ---
@@ -593,49 +506,9 @@ if [[ "$TERM_PROGRAM" == "vscode" ]] && command -v code >/dev/null 2>&1; then
     [[ -n "$_vscode_shell_integration_path" ]] && . "$_vscode_shell_integration_path"
 fi
 
-# VS Code shortcuts
-alias vsc='code .'                        # open current dir in VS Code
-alias vscd='code --diff'                  # diff two files: vscd file1 file2
-alias vsca='code --add'                   # add folder to current workspace
-
-
-# --- IntelliJ IDEA ---
-# Requires: Tools → Create Command-line Launcher in IDEA (creates 'idea' binary)
-# On macOS via Toolbox it's usually at /usr/local/bin/idea
-if ! command -v idea >/dev/null 2>&1; then
-    # Try common Toolbox locations on macOS
-    for _idea_path in \
-        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/idea" \
-        "/usr/local/bin/idea"
-    do
-        if [ -x "$_idea_path" ]; then
-            alias idea="'$_idea_path'"
-            break
-        fi
-    done
-fi
-# Open current dir in IDEA if no args given
-function idea-here() { idea "${1:-.}" }
-
-
-# --- PyCharm ---
-# Requires: Tools → Create Command-line Launcher in PyCharm (creates 'charm' binary)
-if ! command -v charm >/dev/null 2>&1; then
-    for _charm_path in \
-        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/pycharm" \
-        "/usr/local/bin/charm"
-    do
-        if [ -x "$_charm_path" ]; then
-            alias charm="'$_charm_path'"
-            break
-        fi
-    done
-fi
-function charm-here() { charm "${1:-.}" }
-
 
 ############################################
-# 16. GITHUB COPILOT / CODEX CLI
+# 14. GITHUB COPILOT / CODEX CLI
 ############################################
 
 # --- GitHub Copilot CLI (gh copilot) ---
@@ -689,7 +562,7 @@ fi
 
 
 ############################################
-# 17. STARTUP HELP
+# 15. STARTUP HELP
 ############################################
 
 _show_setup_help() {

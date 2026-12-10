@@ -85,28 +85,10 @@ alias ~='cd ~'
 
 
 ############################################
-# TAIL / HEAD SHORTCUTS
+# TAIL
 ############################################
 
 alias t='tail -f'
-alias -g H='| head'
-alias -g T='| tail'
-alias -g G='| grep'
-alias -g L='| less'
-alias -g LL='2>&1 | less'
-alias -g CA='2>&1 | cat -A'
-alias -g NE='2>/dev/null'
-alias -g NUL='>/dev/null 2>&1'
-
-# FIX: 'most' and 'pygmentize' are optional — guard both.
-# 'most' is not installed by default on Debian or macOS.
-if command -v most >/dev/null 2>&1; then
-    alias -g M='| most'
-fi
-# pygmentize requires: pip install pygments
-if command -v pygmentize >/dev/null 2>&1; then
-    alias -g P='2>&1 | pygmentize -l pytb'
-fi
 
 
 ############################################
@@ -114,7 +96,7 @@ fi
 ############################################
 
 alias dud='du -d 1 -h'   # -d flag works on both GNU and BSD du
-alias duf='du -sh *'
+alias dus='du -sh *'     # not 'duf': that is a separate tool
 alias dfh='df -h'
 
 
@@ -163,7 +145,6 @@ alias mv='mv -i'
 ############################################
 
 alias vi='vim'
-alias vim='vim'
 alias zshrc='${=EDITOR} ~/.zshrc'
 alias aliasrc='${=EDITOR} ~/aliasrc'
 
@@ -196,10 +177,11 @@ fi
 ############################################
 
 # Full push workflow: gp "commit message"
+# Stops at the first step that fails.
 gitpush() {
-    git add .
-    git commit -m "$*"
-    git pull --rebase
+    git add . &&
+    git commit -m "$*" &&
+    git pull --rebase &&
     git push
 }
 
@@ -363,23 +345,59 @@ fi
 
 
 ############################################
-# VPN (OpenVPN via systemctl)
-# systemctl is available on Debian/WSL but NOT on macOS
+# EDITORS & IDEs
 ############################################
 
-if command -v systemctl >/dev/null 2>&1; then
-    # Rename these to match your actual OpenVPN service name
-    # Check yours with: systemctl list-units | grep openvpn
-    alias vpn-start='sudo systemctl start openvpn-client@myvpn'
-    alias vpn-stop='sudo systemctl stop openvpn-client@myvpn'
-    alias vpn-status='sudo systemctl status openvpn-client@myvpn'
+# --- VS Code ---
+alias vsc='code .'                        # open current dir in VS Code
+alias vscd='code --diff'                  # diff two files: vscd file1 file2
+alias vsca='code --add'                   # add folder to current workspace
+
+# --- IntelliJ IDEA ---
+# Requires: Tools → Create Command-line Launcher in IDEA (creates 'idea' binary)
+# On macOS via Toolbox it's usually at /usr/local/bin/idea
+if ! command -v idea >/dev/null 2>&1; then
+    # Try common Toolbox locations on macOS
+    for _idea_path in \
+        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/idea" \
+        "/usr/local/bin/idea"
+    do
+        if [ -x "$_idea_path" ]; then
+            alias idea="'$_idea_path'"
+            break
+        fi
+    done
 fi
+# Open current dir in IDEA if no args given
+idea-here() { idea "${1:-.}"; }
+
+# --- PyCharm ---
+# Requires: Tools → Create Command-line Launcher in PyCharm (creates 'charm' binary)
+if ! command -v charm >/dev/null 2>&1; then
+    for _charm_path in \
+        "$HOME/Library/Application Support/JetBrains/Toolbox/scripts/pycharm" \
+        "/usr/local/bin/charm"
+    do
+        if [ -x "$_charm_path" ]; then
+            alias charm="'$_charm_path'"
+            break
+        fi
+    done
+fi
+charm-here() { charm "${1:-.}"; }
 
 
 ############################################
-# MISC TOOLS — add your own machine-specific tools here
+# LOCAL — machine-specific aliases and tools
+# Put them in ~/.aliasrc.local, not here: this repo is public,
+# so host names, IP addresses and user names must stay out of it.
 # Example (guarded so it only loads if the binary exists):
 # if [ -x '/path/to/your/tool' ]; then
 #     alias mytool='/path/to/your/tool'
 # fi
 ############################################
+
+# Keep this last, so local definitions override the ones above.
+if [ -f "$HOME/.aliasrc.local" ]; then
+    . "$HOME/.aliasrc.local"
+fi

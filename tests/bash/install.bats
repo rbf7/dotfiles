@@ -60,5 +60,15 @@ run_installer() {
   run_installer
 
   [ "$status" -eq 0 ]
-  [ -s "$TEST_HOME/.zplug/packages.zsh" ]
+  [ "$(wc -l <"$TEST_HOME/.zplug/packages.zsh")" -eq 3 ]
+}
+
+@test 'install.sh on macOS completes when Homebrew is declined' {
+  rm "$TEST_BIN/autojump" "$TEST_BIN/fzf" "$TEST_BIN/brew"
+  make_stub_cmd "$TEST_BIN" curl 'exit 1'
+
+  run env HOME="$TEST_HOME" SHELL="$TEST_BIN/zsh" OSTYPE=darwin23 PATH="$TEST_BIN:/usr/bin:/bin" \
+    bash "$REPO_ROOT/install.sh" <<<"n"
+
+  [ "$status" -eq 0 ]
 }
