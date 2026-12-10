@@ -1,0 +1,50 @@
+Describe 'Profile behaviour' {
+    BeforeAll {
+        $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+        $script:profilePath = Join-Path $repoRoot 'Microsoft.PowerShell_profile.ps1'
+
+        # Load the profile in a new pwsh, as a real session would, then run $Code.
+        function script:Invoke-WithProfile([string] $Code) {
+            $load = ". '$script:profilePath' *> `$null"
+            (pwsh -NoProfile -NonInteractive -Command "$load; $Code" | Out-String).Trim()
+        }
+    }
+
+    It 'gl, gcm and gcb are the Git functions, not the built-in aliases' {
+        Invoke-WithProfile '(Get-Command gl, gcm, gcb).CommandType -join [char]44' |
+            Should -Be 'Function,Function,Function'
+    }
+
+    It 'grep filters piped input' {
+        Invoke-WithProfile "('alpha', 'beta' | grep beta).Line" | Should -Be 'beta'
+    }
+
+    It 'passes arguments on to terraform' {
+        Invoke-WithProfile "function terraform { `"terraform `$args`" }; tfd -target=x" |
+            Should -Be 'terraform destroy -target=x'
+    }
+
+    It 'gitpush stops when the commit fails' {
+        $stub = "function git { `$args[0]; `$global:LASTEXITCODE = [int](`$args[0] -eq 'commit') }"
+        Invoke-WithProfile "$stub; (gitpush 'msg') -join [char]44" | Should -Be 'add,commit'
+    }
+
+    It 'la lists hidden and visible files' {
+        $dir = Join-Path $TestDrive 'la'
+        New-Item -ItemType Directory -Path $dir | Out-Null
+        New-Item -ItemType File -Path (Join-Path $dir 'visible.txt') | Out-Null
+        $hidden = New-Item -ItemType File -Path (Join-Path $dir '.hidden.txt')
+        if ($IsWindows) { $hidden.Attributes = 'Hidden' }
+
+        Invoke-WithProfile "@(la '$dir').Count" | Should -Be '2'
+    }
+
+    It 'devinfo reads the version from multi-line terraform JSON' {
+        $stub = "function terraform { '{'; '`"terraform_version`": `"9.9.9`"'; '}' }"
+        Invoke-WithProfile "$stub; devinfo *>&1 | Out-String" | Should -Match '9\.9\.9'
+    }
+
+    It 'does not alias vim to itself' {
+        Invoke-WithProfile '[bool](Get-Alias vim -ErrorAction Ignore)' | Should -Be 'False'
+    }
+}

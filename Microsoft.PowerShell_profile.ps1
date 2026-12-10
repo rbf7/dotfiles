@@ -30,11 +30,12 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
         '\\wsl.localhost\Debian\root\dotfiles\themes\powershell\tokyo-dev.omp.json'
     )
     $OmpTheme = $ompThemeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $OmpTheme) {
+    # POSH_THEMES_PATH is not always set, and Join-Path fails on an empty path.
+    if (-not $OmpTheme -and $env:POSH_THEMES_PATH) {
         $OmpTheme = Join-Path $env:POSH_THEMES_PATH 'tokyo.omp.json'
     }
 
-    if (Test-Path $OmpTheme) {
+    if ($OmpTheme -and (Test-Path $OmpTheme)) {
         oh-my-posh init pwsh --config $OmpTheme | Invoke-Expression
     } else {
         # Theme file not found — render a minimal pure-PowerShell Tokyo Night
@@ -69,6 +70,17 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     Write-Host "  Install with:  scoop install oh-my-posh" -ForegroundColor DarkGray
     Write-Host "  Then restart this terminal." -ForegroundColor DarkGray
     Write-Host ""
+}
+
+
+# =============================================================================
+# MISE — tool version manager (https://mise.jdx.dev)
+#    Keep it here: after Oh My Posh, so mise's prompt hook is not overwritten,
+#    and before the Get-Command checks below, so tools installed by mise are found.
+# =============================================================================
+
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    (& mise activate pwsh) | Out-String | Invoke-Expression
 }
 
 
@@ -173,10 +185,12 @@ function devinfo {
     foreach ($t in $tools) {
         if (Get-Command $t.cmd -ErrorAction SilentlyContinue) {
             try {
-                $ver = & $t.cmd ($t.args -split " ") 2>&1 | Select-Object -First 1
-                # Terraform returns JSON — extract version string
+                $output = & $t.cmd ($t.args -split " ") 2>&1
                 if ($t.cmd -eq "terraform") {
-                    $ver = ($ver | ConvertFrom-Json -ErrorAction SilentlyContinue).terraform_version
+                    # Terraform returns JSON over several lines — parse all of it
+                    $ver = ($output | Out-String | ConvertFrom-Json).terraform_version
+                } else {
+                    $ver = $output | Select-Object -First 1
                 }
                 Write-Host "  $($t.label): $ver" -ForegroundColor Gray
             } catch {
@@ -201,24 +215,33 @@ function ~ { Set-Location $HOME }
 # --- File listing (mirrors ls aliases) ---
 function l   { Get-ChildItem -Force @args }
 function ll  { Get-ChildItem -Force @args | Format-List }
-function la  { Get-ChildItem -Force -Hidden @args }
+function la  { Get-ChildItem -Force @args }
 function lt  { Get-ChildItem -Force @args | Sort-Object LastWriteTime -Descending }
-function lS  { Get-ChildItem -Force @args | Sort-Object Length -Descending }
+# Not 'lS': names ignore case, so the built-in 'ls' alias would win.
+function lsize { Get-ChildItem -Force @args | Sort-Object Length -Descending }
 
 # --- Editor ---
+# No 'vim' alias: a name aliased to itself stops PowerShell finding vim.exe.
 Set-Alias -Name vi  -Value vim  -Option AllScope -Force -ErrorAction SilentlyContinue
-Set-Alias -Name vim -Value vim  -Option AllScope -Force -ErrorAction SilentlyContinue
 
 # --- Grep equivalent ---
-function grep { Select-String @args }
+# Works both ways: 'grep text file.txt' and 'something | grep text'
+function grep {
+    if ($MyInvocation.ExpectingInput) { $input | Select-String @args }
+    else { Select-String @args }
+}
 function ftext { Get-ChildItem -Recurse | Select-String @args }
 
 # --- Git ---
 function gitpush {
     param([Parameter(Mandatory)][string]$Message)
+    # Stop at the first step that fails
     git add .
+    if ($LASTEXITCODE -ne 0) { return }
     git commit -m $Message
+    if ($LASTEXITCODE -ne 0) { return }
     git pull --rebase
+    if ($LASTEXITCODE -ne 0) { return }
     git push
 }
 
@@ -238,17 +261,21 @@ function gitupdate {
 Set-Alias -Name gpush -Value gitpush  -Force
 Set-Alias -Name gup   -Value gitupdate -Force
 
-function gs  { git status }
-function gl  { git log --oneline --graph --decorate -15 }
+# gl, gcm and gcb are built-in aliases (Get-Location, Get-Command, Get-Clipboard).
+# Aliases win over functions, so remove them or the functions below never run.
+Remove-Item -Path Alias:gl, Alias:gcm, Alias:gcb -Force -ErrorAction SilentlyContinue
+
+function gs  { git status @args }
+function gl  { git log --oneline --graph --decorate -15 @args }
 function gco { git checkout @args }
 function gcb { git checkout -b @args }
-function gaa { git add -A }
+function gaa { git add -A @args }
 function gcm { git commit -m @args }
 function gd  { git diff @args }
-function gds { git diff --staged }
+function gds { git diff --staged @args }
 function grb { git rebase @args }
-function gst { git stash }
-function gstp{ git stash pop }
+function gst { git stash @args }
+function gstp{ git stash pop @args }
 
 # --- Python ---
 Set-Alias -Name py -Value python -Force
@@ -263,19 +290,20 @@ function pyver { python --version }
 # --- Node / React ---
 function nodever { node --version; npm --version }
 function nr  { npm run @args }
-function nrd { npm run dev }
-function nrb { npm run build }
-function nrt { npm run test }
+function nrd { npm run dev @args }
+function nrb { npm run build @args }
+function nrt { npm run test @args }
 function nri { npm install @args }
 
 # --- Terraform ---
+# Always pass @args on: without it 'tfd -target=x' would destroy everything.
 Set-Alias -Name tf -Value terraform -Force
-function tfi { terraform init }
-function tfp { terraform plan }
-function tfa { terraform apply }
-function tfd { terraform destroy }
+function tfi { terraform init @args }
+function tfp { terraform plan @args }
+function tfa { terraform apply @args }
+function tfd { terraform destroy @args }
 function tfver { terraform version }
-function tfw { terraform workspace list }
+function tfw { terraform workspace list @args }
 
 # --- Java ---
 function javaver { java -version }
@@ -283,40 +311,40 @@ function mvnw { .\mvnw @args }
 function gradlew { .\gradlew @args }
 
 # --- Go ---
-function gorun   { go run . }
-function gobuild { go build ./... }
-function gotest  { go test ./... }
-function gotidy  { go mod tidy }
+function gorun   { go run . @args }
+function gobuild { go build ./... @args }
+function gotest  { go test ./... @args }
+function gotidy  { go mod tidy @args }
 function gover   { go version }
 
 # --- Rust ---
-function cb     { cargo build }
-function cr     { cargo run }
-function ct     { cargo test }
-function ccheck { cargo check }
-function cfmt   { cargo fmt }
+function cb     { cargo build @args }
+function cr     { cargo run @args }
+function ct     { cargo test @args }
+function ccheck { cargo check @args }
+function cfmt   { cargo fmt @args }
 function rustver{ rustc --version }
 
 # --- Ruby ---
 function rubyver { ruby --version }
 function be  { bundle exec @args }
-function bi  { bundle install }
-function rs  { bundle exec rails server }
-function rc  { bundle exec rails console }
+function bi  { bundle install @args }
+function rs  { bundle exec rails server @args }
+function rc  { bundle exec rails console @args }
 
 # --- PHP ---
 function phpver { php --version }
-function cpa { composer install }
-function cpu { composer update }
-function cpd { composer dump-autoload }
+function cpa { composer install @args }
+function cpu { composer update @args }
+function cpd { composer dump-autoload @args }
 
 # --- Docker ---
 Set-Alias -Name dk -Value docker -Force
 function dkc    { docker compose @args }
-function dkcu   { docker compose up -d }
-function dkcd   { docker compose down }
-function dkps   { docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" }
-function dkclean{ docker system prune }       # no -f — always prompts
+function dkcu   { docker compose up -d @args }
+function dkcd   { docker compose down @args }
+function dkps   { docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" @args }
+function dkclean{ docker system prune @args } # prompts unless you pass -f
 function dklogs { docker logs -f @args }
 
 # --- Utilities ---

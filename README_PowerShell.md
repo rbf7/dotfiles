@@ -59,6 +59,10 @@ Restart Windows Terminal after installing the font, then set it as your terminal
 
 The profile first looks for `tokyo-dev.omp.json` in your PowerShell profile directory (`\$profile_Home\tokyo-dev.omp.json`) for production usage. If not found, it falls back to repo paths (`themes/powershell/tokyo-dev.omp.json`), then to Oh My Posh's built-in `tokyo.omp.json`, and finally to a minimal pure-PowerShell Tokyo Night prompt.
 
+### mise (optional)
+
+If [mise](https://mise.jdx.dev) is installed, the profile activates it so the tool versions it manages are on your PATH. Without it, this step is skipped.
+
 ### PSReadLine (autosuggestions, syntax highlighting, keybindings)
 
 PSReadLine ships with PowerShell 7 but may be outdated. Update it:
@@ -78,16 +82,16 @@ The Oh My Posh tokyo theme shows:
 - Git branch + dirty state
 - Current directory
 - Exit code indicator
-- Language versions contextually per directory (Python, Node, Terraform, Go, Rust, Java, etc.)
+- Python version
 - Time on the right
 
-If Oh My Posh is not installed, the profile renders a fallback prompt in the same **Tokyo Night** colour palette using pure ANSI codes — no engine needed.
+If Oh My Posh is installed but no theme file is found, the profile draws a simple prompt in the same **Tokyo Night** colours. Without Oh My Posh it prints install instructions and you keep the default prompt.
 
 ---
 
 ## Keybindings
 
-Matches the Zsh config keybindings:
+Close to the Zsh keybindings (in Zsh, `Ctrl+Space` opens a history picker instead):
 
 | Keys | Action |
 |------|--------|
@@ -116,14 +120,16 @@ Matches the Zsh config keybindings:
 | `ll` | Long format list |
 | `la` | Include hidden files |
 | `lt` | Sorted by date |
-| `lS` | Sorted by size |
+| `lsize` | Sorted by size |
 
 ### Git
+
+The profile removes the built-in `gl`, `gcm` and `gcb` aliases (`Get-Location`, `Get-Command`, `Get-Clipboard`) so the Git shortcuts below can use those names.
 
 | Alias | Command |
 |-------|---------|
 | `gpush "msg"` | `git add . && commit && pull --rebase && push` |
-| `gup` | Refresh SSH agent for GitHub |
+| `gup` | Add your SSH key to the agent and test GitHub access |
 | `gs` | `git status` |
 | `gl` | Pretty log graph (last 15) |
 | `gcb` | `git checkout -b` |
@@ -192,7 +198,7 @@ Matches the Zsh config keybindings:
 | Alias | Command |
 |-------|---------|
 | `devinfo` | Print all installed tool versions |
-| `reload` | `. $PROFILE` |
+| `reload` | Known not to work — type `. $PROFILE` yourself |
 | `ports` | Show listening ports |
 | `myip` | Print public IP |
 | `path` | Print `$PATH` one entry per line |
@@ -275,6 +281,7 @@ npm install -g @openai/codex
 | `ghce "query"` | **Explain** a command or error message |
 | `ghcg "query"` | Suggest a **git** command for your query |
 | `codex` | Start OpenAI Codex in the current directory |
+| `codexr` | Resume Codex tasks with write access and **no approval prompts** |
 
 ### Examples
 
@@ -306,7 +313,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 Invoke-Pester -Path .\tests\powershell
 ```
 
-If your environment still loads Windows PowerShell Pester 3.x, keep using the tests in this repo (they are written with Pester 3-compatible `Should` syntax).
+The tests need Pester 5: `Install-Module Pester -Force -SkipPublisherCheck -Scope CurrentUser`.
 
 ---
 
@@ -354,7 +361,7 @@ gp is a built-in PowerShell read-only alias for Get-ItemProperty. The profile us
 
 **`-Match` / `-BeNullOrEmpty` is not a valid Should operator (Pester)**
 
-You are running an older Pester engine (typically 3.x) against tests written for newer syntax. Pull the latest `tests/powershell/*.Tests.ps1` from this repo (already converted to Pester 3-compatible `Should Match` / `Should BeNullOrEmpty`) or upgrade to Pester 5+.
+You are running Pester 3.x. Install Pester 5: `Install-Module Pester -Force -SkipPublisherCheck -Scope CurrentUser`.
 
 **`Get-PSReadLineKeyHandler` already exists when reloading profile**
 
